@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title data-en="Control — Verify payment receipts on-device with OCR (Flutter) | Cesar Carvajal">Control — Verifica comprobantes de pago en el dispositivo con OCR (Flutter) | Cesar Carvajal</title>
-  <meta name="description" data-en="Control is a Flutter app that reads payment-receipt screenshots with on-device OCR (Google ML Kit), extracts amount, date, sender and reference, warns about receipts sent to a different number and detects duplicates. 100% on-device, no servers." content="Control es una app Flutter que lee capturas de comprobantes de pago con OCR en el dispositivo (Google ML Kit), extrae valor, fecha, remitente y referencia, avisa si el comprobante fue enviado a otro número y detecta duplicados. 100% en el dispositivo, sin servidores." />
+  <title data-en="Control — Bank payment notices on every till, live (Flutter + Firebase) | Cesar Carvajal">Control — Los avisos de pago del banco en cada caja, en vivo (Flutter + Firebase) | Cesar Carvajal</title>
+  <meta name="description" data-en="Control takes the bank's payment notices from the owner's phone and shows them within seconds on every till's phone: announced out loud, assigned to its branch by its payment key and usable only once. It also cross-checks the customer's receipt screenshot (on-device OCR) against what the bank reported. Flutter + Kotlin + Firebase, with a React web portal." content="Control toma los avisos de pago del banco en el celular del dueño y los muestra en segundos en el celular de cada caja: en voz alta, asignados a su sede por su llave y para usarse una sola vez. Además cruza el pantallazo del cliente (OCR en el dispositivo) con lo que avisó el banco. Flutter + Kotlin + Firebase, con portal web en React." />
   <meta name="author" content="Cesar Carvajal" />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#edf3ec" />
   <meta name="color-scheme" content="light" />
   <link rel="canonical" href="https://cecaza.github.io/control/" />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="Control — Verifica comprobantes de pago en el dispositivo (Flutter)" />
-  <meta property="og:description" content="App Flutter con OCR en el dispositivo para organizar y verificar comprobantes de pago. Clean architecture, 100% offline." />
+  <meta property="og:title" content="Control — El banco le avisa al dueño; Control le avisa a cada caja" />
+  <meta property="og:description" content="Avisos de pago en vivo en cada caja, en voz alta y para usarse una sola vez. Flutter + Kotlin + Firebase, con portal web en React." />
   <meta property="og:url" content="https://cecaza.github.io/control/" />
   <meta property="og:image" content="https://cecaza.github.io/assets/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -127,7 +127,96 @@
     .ssub{color:var(--ink-2);max-width:62ch;margin-top:14px}
     @media (max-width:700px){ .shead{grid-template-columns:1fr;gap:4px} .sidx{padding-top:0} section{padding:64px 0} }
 
-    /* ---------- §01 Laboratorio OCR ---------- */
+    /* ---------- §01 En vivo: del banco a cada caja ---------- */
+    .live{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1.6fr);border:1px solid var(--ink);background:
+      linear-gradient(var(--line) 1px,transparent 1px) 0 0/28px 28px,
+      linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/28px 28px,var(--paper-2)}
+    .live > *{min-width:0}
+    .lv-col{padding:20px 20px 26px;display:flex;flex-direction:column;align-items:center;gap:14px}
+    .lv-h{align-self:stretch;font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);line-height:1.6}
+    .lv-h b{display:inline-grid;place-items:center;width:18px;height:18px;background:var(--ink);color:var(--paper);font-weight:700;margin-right:4px;font-size:.66rem}
+    .lphone{width:236px;max-width:100%;border:9px solid var(--ink);border-radius:30px;background:var(--ink);box-shadow:7px 7px 0 var(--green)}
+    .lock{border-radius:21px;min-height:390px;padding:30px 10px 14px;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+      background:radial-gradient(120% 80% at 20% 0%,#1d8f73 0%,#0c5a4a 48%,#06302a 100%)}
+    .lk-time{font-size:2.6rem;font-weight:300;text-align:center;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+    .lk-date{font-size:.7rem;text-align:center;opacity:.8;margin:6px 0 16px}
+    .lk-stack{list-style:none;display:grid;gap:8px}
+    .lk-stack li{background:rgba(255,255,255,.93);color:#1d1f22;border-radius:14px;padding:9px 11px;font-size:.72rem;line-height:1.38}
+    .lk-stack li.old{opacity:.6}
+    .lk-stack .nh{display:flex;justify-content:space-between;gap:6px;font-size:.62rem;color:#5d6168;margin-bottom:2px;font-weight:600}
+    .lk-stack .key{font-weight:700;color:var(--green-ink)}
+    .lk-empty{font-size:.72rem;text-align:center;opacity:.75;padding:22px 0}
+    @media (prefers-reduced-motion:no-preference){ .lk-stack li.new{animation:drop .45s cubic-bezier(.2,1.3,.4,1) both} }
+    @keyframes drop{from{transform:translateY(-14px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+
+    .lv-wire{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px 0;font-family:var(--mono);font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;text-align:center}
+    .lw-track{position:relative;width:100%;height:2px;background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 11px)}
+    .lw-dot{position:absolute;left:0;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;background:var(--orange);border:1.5px solid var(--ink);opacity:0}
+    .lv-wire.go .lw-dot{opacity:1;animation:travel 1.1s cubic-bezier(.5,0,.5,1) both}
+    @keyframes travel{from{left:0}to{left:100%}}
+    @keyframes travelY{from{top:0}to{top:100%}}
+    .lw-box{border:1px solid var(--ink);background:var(--paper);padding:6px 8px;color:var(--ink);font-weight:700;transition:background .2s ease}
+    .lw-box small{display:block;font-weight:500;color:var(--muted);font-size:.58rem;margin-top:2px}
+    .lv-wire.go .lw-box{background:var(--mint-2)}
+
+    .cajas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-self:stretch;min-width:0}
+    .caja{min-width:0;position:relative;border:7px solid var(--ink);border-radius:24px;background:#fbfcfb;color:#1d1f22;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;min-height:390px;display:flex;flex-direction:column;box-shadow:5px 5px 0 var(--green)}
+    .cj-bar{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--green);color:#fff;padding:12px 12px 9px;font-weight:700;font-size:.8rem}
+    .cj-live{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:#7dffcf;box-shadow:0 0 0 3px rgba(125,255,207,.3)}
+    .cj-list{list-style:none;padding:8px;display:grid;gap:7px;align-content:start}
+    .pay{border:1px solid #d9e2dc;border-radius:10px;padding:8px 9px;background:#fff;display:grid;grid-template-columns:1fr auto;gap:2px 6px;align-items:center;transition:box-shadow .3s ease,border-color .3s ease}
+    .pay.fresh{border-color:var(--green);box-shadow:0 0 0 3px rgba(94,203,166,.4)}
+    .pay .am{font-weight:800;font-size:.98rem;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .pay .sd{justify-self:end;font:700 .56rem/1 var(--mono);text-transform:uppercase;letter-spacing:.04em;padding:3px 5px;border-radius:4px;background:var(--receipt);color:var(--green-ink);white-space:nowrap}
+    .pay .sd.none{background:#eef0ee;color:#6c7078}
+    .pay .nm{grid-column:1/-1;font-size:.68rem;color:#50545b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pay button{grid-column:1/-1;margin-top:4px;border:0;border-radius:7px;background:var(--orange);color:#fff;font:700 .74rem var(--display);padding:6px;cursor:pointer}
+    .pay button:hover{background:var(--orange-ink)}
+    .pay button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+    .pay .st{grid-column:1/-1;margin-top:4px;font:700 .62rem var(--mono);text-transform:uppercase;letter-spacing:.03em;color:#6c7078;border:1px dashed #b9c0bb;border-radius:7px;padding:5px;text-align:center}
+    .pay .st.mine{color:var(--green-ink);border-color:var(--green)}
+    .pay.used .am{color:#8a8e95;text-decoration:line-through}
+    .say{position:absolute;left:8px;right:8px;bottom:8px;background:var(--ink);color:var(--paper);border-radius:10px;padding:8px 10px;font-size:.68rem;line-height:1.38;opacity:0;transform:translateY(8px);transition:opacity .25s ease,transform .25s ease;pointer-events:none}
+    .say.on{opacity:1;transform:none}
+    .say b{display:block;color:var(--mint);font:700 .58rem var(--mono);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+
+    .lv-foot{grid-column:1/-1;border-top:1px solid var(--ink);display:grid;grid-template-columns:auto minmax(0,1fr);background:var(--paper)}
+    .lv-ctrls{display:flex;border-right:1px solid var(--ink)}
+    .lv-ctrls button{background:transparent;border:0;border-right:1px solid var(--line);padding:14px 16px;font:700 .74rem var(--mono);color:var(--ink);cursor:pointer;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+    .lv-ctrls button:last-child{border-right:0}
+    .lv-ctrls #lv-sim{background:var(--ink);color:var(--paper)}
+    .lv-ctrls #lv-sim:hover{background:var(--green-deep)}
+    .lv-ctrls #lv-sim:disabled{opacity:.6;cursor:default}
+    .lv-ctrls button[aria-pressed="true"]{background:var(--mint-2)}
+    .lv-ctrls button:focus-visible{outline:2px solid var(--orange-ink);outline-offset:-3px}
+    .lv-info{padding:10px 16px;display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0}
+    .lv-tot{display:flex;flex-wrap:wrap;gap:4px 18px;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+    .lv-tot b{color:var(--ink);font-weight:700}
+    .lv-tot .all b{color:var(--green-ink)}
+    .lv-hint{font-size:.86rem;color:var(--ink-2)}
+
+    @media (max-width:980px){
+      .live{grid-template-columns:1fr}
+      .lv-col{padding:18px 14px 22px}
+      .lock{min-height:250px}
+      .lv-wire{flex-direction:row;padding:4px 16px 0;justify-content:center}
+      .lw-track{width:2px;height:44px;background:repeating-linear-gradient(0deg,var(--ink) 0 6px,transparent 6px 11px);flex:0 0 auto}
+      .lw-dot{left:50%;top:0;margin:-7px 0 0 -7px}
+      .lv-wire.go .lw-dot{animation-name:travelY}
+      .lv-foot{grid-template-columns:1fr}
+      .lv-ctrls{border-right:0;border-bottom:1px solid var(--line)}
+      .lv-ctrls button{flex:1}
+    }
+    @media (max-width:520px){
+      .cajas{gap:8px}
+      .caja{border-width:5px;border-radius:18px;min-height:340px}
+      .pay{padding:7px}
+      .pay .am{font-size:.86rem}
+      .pay .sd{grid-column:1/-1;justify-self:start}
+      .lv-ctrls button{padding:13px 8px;font-size:.68rem}
+    }
+
+    /* ---------- §02 Laboratorio OCR ---------- */
     .lab{position:relative;display:grid;grid-template-columns:250px minmax(0,1fr) 340px;border:1px solid var(--ink);background:var(--paper)}
     .lab > *{min-width:0}
     .lab-l{border-right:1px solid var(--ink);display:flex;flex-direction:column}
@@ -299,25 +388,30 @@
     @media (max-width:860px){ .what{grid-template-columns:1fr;gap:30px} .what .side{position:static} }
     @media (max-width:420px){ .ticket{padding-left:16px;padding-right:16px} .tk p{padding-left:0} }
 
-    /* ---------- §04 Cómo está hecha ---------- */
-    .device{display:grid;grid-template-columns:minmax(0,1.3fr) 90px minmax(0,1fr);align-items:center;border:1px solid var(--ink);padding:34px;margin-bottom:48px;background:var(--paper-2);position:relative}
-    .dv-phone{position:relative;border:2.5px solid var(--ink);border-radius:26px;padding:26px 22px 22px;background:var(--paper);overflow:hidden}
-    .dv-lbl,.dv-olbl{font-family:var(--mono);font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--green-ink);margin-bottom:12px;display:block}
-    .dv-olbl{color:var(--muted)}
-    .dv-chips{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
-    .dv-chips li{font-family:var(--mono);font-size:.78rem;padding:6px 10px;border:1px solid var(--ink);background:var(--receipt)}
-    .dv-chips li:nth-child(2){background:var(--green);color:#fff;border-color:var(--green)}
-    .pkt{position:absolute;right:18px;top:24px;width:12px;height:12px;background:var(--orange);border:1.5px solid var(--ink)}
-    @media (prefers-reduced-motion:no-preference){ .pkt{animation:bounce 2.4s cubic-bezier(.5,0,.5,1) infinite} }
-    @keyframes bounce{0%,100%{transform:translateX(-60px)}45%{transform:translateX(4px)}50%{transform:translateX(4px) scaleX(.6)}55%{transform:translateX(0)}}
-    .dv-wall{position:relative;height:2px;background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 11px);margin:0 6px}
-    .dv-wall::after{content:"✕";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;display:grid;place-items:center;background:var(--orange);color:var(--ink);font-weight:800;border:1.5px solid var(--ink)}
-    .dv-out{list-style:none;display:grid;gap:10px}
-    .dv-out li{display:flex;align-items:center;gap:12px;font-weight:700;color:var(--muted);text-decoration:line-through;text-decoration-color:var(--orange-ink);text-decoration-thickness:2px}
-    .dv-out svg{width:38px;height:28px;flex:0 0 auto}
-    .device figcaption{grid-column:1/-1;margin-top:22px;font-size:clamp(1.15rem,2.2vw,1.5rem);font-weight:700;letter-spacing:-.02em;line-height:1.25}
-    .device figcaption em{color:var(--green-ink)}
-    @media (max-width:760px){ .device{grid-template-columns:1fr;padding:20px} .dv-wall{height:40px;width:2px;margin:10px auto;background:repeating-linear-gradient(0deg,var(--ink) 0 6px,transparent 6px 11px)} }
+    /* ---------- §05 Cómo está hecha ---------- */
+    .arch{border:1px solid var(--ink);background:var(--paper-2);padding:30px;margin-bottom:48px}
+    .arch-row{display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1.15fr) 48px minmax(0,1fr);align-items:stretch}
+    .ar-node{border:2px solid var(--ink);background:var(--paper);padding:18px 16px;border-radius:20px;min-width:0}
+    .ar-node.cloud{border-radius:3px;background:var(--receipt)}
+    .ar-lbl{display:block;font-family:var(--mono);font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--green-ink);margin-bottom:4px}
+    .ar-node h3{font-size:1.12rem;letter-spacing:-.02em;line-height:1.2;margin-bottom:12px}
+    .ar-chips{list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+    .ar-chips li{font-family:var(--mono);font-size:.72rem;padding:5px 8px;border:1px solid var(--ink);background:var(--paper)}
+    .ar-node.cloud .ar-chips li:nth-child(2){background:var(--green);color:#fff;border-color:var(--green)}
+    .ar-arrow{position:relative;display:grid;place-items:center}
+    .ar-arrow::before{content:"";position:absolute;left:4px;right:4px;top:50%;height:2px;background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 11px)}
+    .ar-arrow::after{content:"→";position:relative;width:24px;height:24px;display:grid;place-items:center;background:var(--orange);border:1.5px solid var(--ink);font-weight:800;font-size:.8rem}
+    .arch-portal{margin-top:16px;border:1.5px dashed var(--ink);padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:.93rem;color:var(--ink-2)}
+    .arch-portal b{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--orange-ink)}
+    .arch figcaption{margin-top:22px;font-size:clamp(1.15rem,2.2vw,1.5rem);font-weight:700;letter-spacing:-.02em;line-height:1.25}
+    .arch figcaption em{color:var(--green-ink)}
+    @media (max-width:900px){
+      .arch{padding:20px}
+      .arch-row{grid-template-columns:1fr}
+      .ar-arrow{height:40px}
+      .ar-arrow::before{left:50%;right:auto;top:4px;bottom:4px;width:2px;height:auto;background:repeating-linear-gradient(0deg,var(--ink) 0 6px,transparent 6px 11px)}
+      .ar-arrow::after{content:"↓"}
+    }
 
     .tech{list-style:none;border-top:1px solid var(--ink);counter-reset:t}
     .tech li{counter-increment:t;display:block;padding:22px 0 22px 140px;border-bottom:1px solid var(--line);color:var(--ink-2);position:relative;transition:background .2s ease}
@@ -377,8 +471,8 @@
     <!-- HERO -->
     <header class="hero">
       <div class="wrap hero-meta">
-        <span><span class="dot-dev" aria-hidden="true"></span><b data-en="Project 07">Proyecto 07</b> · <span data-en="Receipt verification">Verificación de comprobantes</span></span>
-        <span>Flutter · Android / iOS</span>
+        <span><span class="dot-dev" aria-hidden="true"></span><b data-en="Project 07">Proyecto 07</b> · <span data-en="Payments on every till">Pagos en cada caja</span></span>
+        <span>Flutter · Kotlin · Firebase · React</span>
       </div>
 
       <div class="wrap titlerow">
@@ -387,7 +481,7 @@
           <svg viewBox="0 0 200 200">
             <defs><path id="ring" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
             <text font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" letter-spacing="1" fill="#0e1a15">
-              <textPath href="#ring" textLength="486" data-en="RECEIPTS, INSTANTLY · ON-DEVICE OCR · ">COMPROBANTES AL INSTANTE · OCR LOCAL · </textPath>
+              <textPath href="#ring" textLength="486" data-en="PAYMENTS, INSTANTLY · ON EVERY TILL · ">PAGOS AL INSTANTE · EN CADA CAJA · </textPath>
             </text>
           </svg>
           <img src="img/control-icon.png" alt="" width="88" height="88" />
@@ -395,19 +489,21 @@
       </div>
 
       <div class="wrap hero-copy">
-        <p class="tagline" data-en="Payment receipts, <em>instantly</em>. <small>Read, organize and verify from a screenshot.</small>">Comprobantes <em>al instante</em>. <small>Lee, organiza y verifica desde un pantallazo.</small></p>
+        <p class="tagline" data-en="The bank tells the owner. <em>Control tells every till.</em> <small>Live payment notices, read out loud and usable once per sale.</small>">El banco le avisa al dueño. <em>Control le avisa a cada caja.</em> <small>Pagos en vivo, en voz alta y una sola vez por venta.</small></p>
         <div>
-          <p class="pitch" data-en="In many small businesses a customer pays by transfer (Nequi and others) and shows the <strong>receipt screenshot</strong>. Control reads that screenshot with <strong>on-device OCR</strong>, pulls out the amount, date, sender and reference, and warns you if the transfer went to a <strong>different number</strong> — a common recycled-screenshot trick. Everything runs on the phone: <strong>no servers, no internet, no bank connection</strong>.">
-            En muchos negocios el cliente paga por transferencia (Nequi y otros) y muestra el
-            <strong>pantallazo del comprobante</strong>. Control lee ese pantallazo con
-            <strong>OCR en el dispositivo</strong>, saca el valor, la fecha, el remitente y la
-            referencia, y te avisa si la transferencia fue a un <strong>número distinto</strong> —
-            el truco típico del pantallazo reciclado. Todo ocurre en el teléfono:
-            <strong>sin servidores, sin internet y sin conexión con los bancos</strong>.
+          <p class="pitch" data-en="In a business with several tills, the customer pays by transfer and the bank's notice reaches the <strong>owner's phone</strong>, not the till. Control turns that phone into a <strong>capture device</strong>: it reads the bank's notice (an SMS or the bank app's notification) and within seconds the payment shows up on <strong>every till's phone</strong>, <strong>read out loud</strong>, assigned to its branch by its <strong>Bre-B key</strong> and <strong>usable only once</strong>. And if the customer shows a screenshot, it reads it with on-device OCR.">
+            En un negocio con varias cajas, el cliente paga por transferencia y el aviso del banco le
+            llega al <strong>celular del dueño</strong>, no a la caja. Control pone ese celular de
+            <strong>captador</strong>: lee el aviso del banco (el SMS o la notificación de su app) y en
+            segundos el pago aparece en el <strong>celular de cada caja</strong>, <strong>en voz
+            alta</strong>, asignado a su sede por su <strong>llave Bre-B</strong> y para
+            <strong>usarse una sola vez</strong>. Y si el cliente muestra el pantallazo, lo lee con OCR
+            en el dispositivo.
           </p>
-          <div class="status" data-en="In development · working MVP">En desarrollo · MVP funcional</div>
+          <div class="status" data-en="v0.4 · Android · live web portal">v0.4 · Android · portal web en vivo</div>
           <div class="actions">
-            <a class="btn btn-ink" href="#demo" data-en="See it read a receipt ↓">Verlo leer un comprobante ↓</a>
+            <a class="btn btn-ink" href="#demo" data-en="See a payment arrive ↓">Ver llegar un pago ↓</a>
+            <a class="btn btn-green" href="https://gestionconsignaciones.web.app" target="_blank" rel="noopener" data-en="Control's portal ↗">Portal de Control ↗</a>
             <a class="btn btn-line" href="../" data-en="← Back to portfolio">← Volver al portafolio</a>
           </div>
         </div>
@@ -415,23 +511,85 @@
 
       <div class="wrap">
         <div class="ticker">
-          <div class="hl"><div class="n">Google ML Kit</div><div class="l" data-en="on-device OCR">OCR en el dispositivo</div></div>
-          <div><div class="n" data-en="Anti-fraud">Anti-fraude</div><div class="l" data-en="checks the destination number">revisa el número de destino</div></div>
-          <div><div class="n" data-en="Duplicates">Duplicados</div><div class="l" data-en="hash · reference · amount + date">hash · referencia · valor + fecha</div></div>
-          <div class="hl"><div class="n" data-en="0 servers">0 servidores</div><div class="l" data-en="everything stays on the phone">todo se queda en el teléfono</div></div>
-          <div><div class="n">Flutter</div><div class="l">Android · iOS</div></div>
+          <div class="hl"><div class="n" data-en="In seconds">En segundos</div><div class="l" data-en="from the bank's notice to the till">del aviso del banco a la caja</div></div>
+          <div><div class="n" data-en="Out loud">En voz alta</div><div class="l" data-en="even with the phone locked">aunque el celular esté bloqueado</div></div>
+          <div class="hl"><div class="n" data-en="Used once">Una sola vez</div><div class="l" data-en="each payment, across all branches">cada pago, en todas las sedes</div></div>
+          <div><div class="n">Firebase</div><div class="l" data-en="real time · push · App Check">tiempo real · push · App Check</div></div>
+          <div><div class="n">Flutter + React</div><div class="l" data-en="Android app and web portal">app Android y portal web</div></div>
         </div>
       </div>
     </header>
 
-    <!-- §01 DEMO OCR -->
+    <!-- §01 DEMO EN VIVO -->
     <section id="demo">
       <div class="wrap">
         <div class="shead reveal">
-          <div class="sidx"><b>§01</b> / ocr.scan</div>
+          <div class="sidx"><b>§01</b> / live</div>
           <div>
-            <h2 class="stitle" data-en="From screenshot <em>to data</em>">Del pantallazo <em>al dato</em></h2>
-            <p class="ssub" data-en="An illustrative simulation of what Control does with a receipt: it finds the text blocks, pulls out each field, stores the amount in cents and compares it against your numbers and your history. Pick a case.">Una simulación ilustrativa de lo que hace Control con un comprobante: encuentra los bloques de texto, saca cada campo, guarda el valor en centavos y lo compara con tus números y tu historial. Elige un caso.</p>
+            <h2 class="stitle" data-en="From the bank <em>to every till</em>">Del banco <em>a cada caja</em></h2>
+            <p class="ssub" data-en="An illustrative simulation of how a payment arrives: the capture phone gets the bank's notice, Control sends it to the cloud and assigns it to a branch by its key, and each till sees it, hears it and can use it only once. Tap “Use” on one till and watch the other.">Una simulación ilustrativa de cómo llega un pago: el celular captador recibe el aviso del banco, Control lo sube a la nube y lo asigna a la sede por su llave, y cada caja lo ve, lo oye y lo puede usar una sola vez. Toca «Usar» en una caja y mira la otra.</p>
+          </div>
+        </div>
+
+        <div class="live reveal" id="live">
+          <p class="sr-only" data-en="Interactive demo with made-up payments. On the left, the owner's phone receives the bank's notices. In the middle, each notice travels to the cloud. On the right, two tills (Centro and Norte) show every payment with its branch and a “Use” button; once one till uses it, the other shows it as used. Below are today's totals by branch.">Demostración interactiva con pagos inventados. A la izquierda, el celular del dueño recibe los avisos del banco. En el medio, cada aviso viaja a la nube. A la derecha, dos cajas (Centro y Norte) muestran cada pago con su sede y un botón «Usar»; cuando una caja lo usa, la otra lo ve como usado. Abajo, los ingresos de hoy por sede.</p>
+
+          <figure class="lv-col">
+            <figcaption class="lv-h"><b>1</b><span data-en="The bank notifies the capture phone">El banco avisa al captador</span></figcaption>
+            <div class="lphone" aria-hidden="true">
+              <div class="lock">
+                <div class="lk-time" id="lk-time">9:41</div>
+                <div class="lk-date" data-en="Owner's phone · capture">Celular del dueño · captador</div>
+                <ul class="lk-stack" id="lk-stack"></ul>
+              </div>
+            </div>
+          </figure>
+
+          <div class="lv-wire" id="lv-wire" aria-hidden="true">
+            <div class="lw-box" data-en="Filter<small>trusted bank?</small>">Filtro<small>¿banco de confianza?</small></div>
+            <div class="lw-track"><span class="lw-dot"></span></div>
+            <div class="lw-box" data-en="Cloud<small>Firestore · push</small>">Nube<small>Firestore · push</small></div>
+          </div>
+
+          <figure class="lv-col">
+            <figcaption class="lv-h"><b>2</b><span data-en="Every till sees and hears it">Cada caja lo ve y lo oye</span> <b>3</b><span data-en="and it's used only once">y se usa una sola vez</span></figcaption>
+            <div class="cajas" id="lv-cajas">
+              <div class="caja" data-caja="Centro">
+                <div class="cj-bar"><span data-en="Centro till">Caja Centro</span><i class="cj-live" title="En vivo"></i></div>
+                <ul class="cj-list"></ul>
+                <div class="say" aria-hidden="true"></div>
+              </div>
+              <div class="caja" data-caja="Norte">
+                <div class="cj-bar"><span data-en="Norte till">Caja Norte</span><i class="cj-live" title="En vivo"></i></div>
+                <ul class="cj-list"></ul>
+                <div class="say" aria-hidden="true"></div>
+              </div>
+            </div>
+          </figure>
+
+          <div class="lv-foot">
+            <div class="lv-ctrls">
+              <button type="button" id="lv-sim"></button>
+              <button type="button" id="lv-voice" aria-pressed="false"></button>
+            </div>
+            <div class="lv-info">
+              <div class="lv-tot" id="lv-tot"></div>
+              <div class="lv-hint" id="lv-hint" role="status" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+        <p class="lab-note" data-en="* Made-up payments, names and keys; an illustrative demo that doesn't reproduce any bank's interface. The voice uses your browser's own.">* Pagos, nombres y llaves inventados; demo ilustrativa que no reproduce la interfaz de ningún banco. La voz es la de tu navegador.</p>
+      </div>
+    </section>
+
+    <!-- §02 DEMO OCR -->
+    <section id="pantallazo">
+      <div class="wrap">
+        <div class="shead reveal">
+          <div class="sidx"><b>§02</b> / ocr.scan</div>
+          <div>
+            <h2 class="stitle" data-en="And the <em>screenshot</em>">Y el <em>pantallazo</em></h2>
+            <p class="ssub" data-en="Many customers still show the receipt screenshot. Control reads it with on-device OCR: it finds the text blocks, pulls out each field, stores the amount in cents and compares it against the business's numbers and its history. An illustrative simulation; pick a case.">Muchos clientes igual muestran el pantallazo del comprobante. Control lo lee con OCR en el dispositivo: encuentra los bloques de texto, saca cada campo, guarda el valor en centavos y lo compara con los números del negocio y su historial. Una simulación ilustrativa; elige un caso.</p>
           </div>
         </div>
 
@@ -500,26 +658,28 @@
     <section id="anti-fraude">
       <div class="wrap">
         <div class="shead reveal">
-          <div class="sidx"><b>§02</b> / verify</div>
-          <h2 class="stitle" data-en="Was it really <em>sent to you</em>?">¿De verdad te lo <em>enviaron a ti</em>?</h2>
+          <div class="sidx"><b>§03</b> / verify</div>
+          <h2 class="stitle" data-en="Is it <em>real money</em>?">¿Es plata <em>de verdad</em>?</h2>
         </div>
-        <p class="af-lead reveal" data-en="You register your business's phone numbers once. When you import a receipt, Control compares the destination number: if it matches, all good; if it went somewhere else, it flags the receipt so you can double-check before handing over the product.">
-          Registras una vez los celulares de tu negocio. Al importar un comprobante, Control compara
-          el número de destino: si coincide, todo bien; si fue a otro lado, marca el comprobante para
-          que lo revises antes de entregar el producto.
+        <p class="af-lead reveal" data-en="There are two classic tricks: the fake notice and the recycled screenshot. Control watches for both, from the phone that captures to the till that charges.">
+          Hay dos trampas de siempre: el aviso falso y el pantallazo reciclado. Control cuida las dos,
+          desde el celular que capta hasta la caja que cobra.
         </p>
         <ol class="pipe reveal">
-          <li><div class="n">1</div><h3 data-en="Register your numbers">Registra tus números</h3><p data-en="Your business's phones, in onboarding or Settings.">Los celulares del negocio, en el onboarding u Opciones.</p></li>
-          <li><div class="n">2</div><h3 data-en="Import the screenshot">Importa el pantallazo</h3><p data-en="One or several from the gallery, processed as a batch.">Uno o varios desde la galería, en lote.</p></li>
-          <li><div class="n">3</div><h3 data-en="It reads and compares">Lee y compara</h3><p data-en="OCR extracts the data and checks the destination number.">El OCR extrae los datos y revisa el número de destino.</p></li>
-          <li><div class="n">4</div><h3 data-en="It warns you">Te avisa</h3><p data-en="If it went to another number, the receipt is flagged.">Si fue a otro número, el comprobante queda marcado.</p></li>
+          <li><div class="n">1</div><h3 data-en="Only recognized banks">Solo bancos reconocidos</h3><p data-en="Bank apps are recognized by their package name, which Android doesn't let anyone fake.">Las apps de bancos se reconocen por el nombre de su paquete, que Android no deja falsificar.</p></li>
+          <li><div class="n">2</div><h3 data-en="Trusted short codes">Números cortos de confianza</h3><p data-en="An SMS only counts from a short code assigned to the bank, with months of deposits in the history, or confirmed by the owner.">Un SMS solo cuenta si viene de un número corto asignado al banco, con meses de consignaciones en el historial o confirmado por el dueño.</p></li>
+          <li><div class="n">3</div><h3 data-en="Used once">Usado una vez</h3><p data-en="When a till uses a payment, it's marked as used in every branch.">Cuando una caja usa un pago, queda marcado como usado en todas las sedes.</p></li>
+          <li><div class="n">4</div><h3 data-en="Screenshot, checked">El pantallazo, revisado</h3><p data-en="If the transfer went to a number that isn't the business's, the receipt is flagged.">Si la transferencia fue a un número que no es del negocio, el comprobante queda marcado.</p></li>
         </ol>
         <div class="reads reveal">
-          <p class="note" data-en="It's conservative: it only asserts a match when the full number is visible, to avoid false alarms.">Es conservadora: solo afirma la coincidencia cuando el número completo es visible, para evitar falsas alarmas.</p>
+          <p class="note" data-en="It's conservative: when in doubt, it doesn't guess. A new short code is asked to the owner, and on a screenshot it only asserts a match when the full number is visible. It doesn't certify receipts: it organizes what the bank reports.">Es conservadora: ante la duda, no adivina. Un número corto nuevo se le pregunta al dueño, y en el pantallazo solo afirma la coincidencia con el número completo visible. No certifica comprobantes: organiza lo que avisa el banco.</p>
           <div class="rtab">
-            <div><div class="k"><b data-en="Full number · yours">Número completo · tuyo</b>300 555 0142</div><div class="r ok" data-en="✓ Asserts the match">✓ Afirma la coincidencia</div></div>
-            <div><div class="k"><b data-en="Full number · someone else's">Número completo · ajeno</b>310 555 0923</div><div class="r bad" data-en="⚠ Flags the receipt">⚠ Marca el comprobante</div></div>
-            <div><div class="k"><b data-en="Partial number">Número parcial</b>300 ••• 0142</div><div class="r nt" data-en="— Doesn't assert a match">— No afirma la coincidencia</div></div>
+            <div><div class="k"><b>SMS</b><span data-en="From a bank's name instead of a short code">Con el nombre de un banco en vez de número corto</span></div><div class="r bad" data-en="✕ Not uploaded">✕ No se sube</div></div>
+            <div><div class="k"><b data-en="New short code">Número corto nuevo</b><span data-en="Nobody has confirmed it yet">Nadie lo ha confirmado todavía</span></div><div class="r nt" data-en="? Set aside; the owner is asked">? Aparte, y se le pregunta al dueño</div></div>
+            <div><div class="k"><b>WhatsApp</b><span data-en="“You received $50,000”">«Recibiste $50.000»</span></div><div class="r bad" data-en="✕ Doesn't count">✕ No cuenta</div></div>
+            <div><div class="k"><b data-en="Codes and OTPs">Claves y códigos</b><span data-en="Any bank text with a code">Cualquier texto del banco con un código</span></div><div class="r bad" data-en="✕ Never uploaded or stored">✕ Nunca se suben ni se guardan</div></div>
+            <div><div class="k"><b data-en="Second sale">Segunda venta</b><span data-en="The same payment, again">El mismo pago, otra vez</span></div><div class="r bad" data-en="⚠ “Used in Centro”">⚠ «Usado en Centro»</div></div>
+            <div><div class="k"><b data-en="Screenshot">Pantallazo</b>310 555 0923</div><div class="r bad" data-en="⚠ Not the business's number">⚠ No es un número del negocio</div></div>
           </div>
         </div>
       </div>
@@ -529,9 +689,9 @@
     <section id="que-hace">
       <div class="wrap what">
         <div class="side reveal">
-          <div class="sidx"><b>§03</b> / features</div>
+          <div class="sidx"><b>§04</b> / features</div>
           <h2 class="stitle" data-scramble data-en="What it does">Qué hace</h2>
-          <p class="ssub" data-en="From a pile of screenshots to money you can actually track.">De un montón de pantallazos a un ingreso que sí puedes controlar.</p>
+          <p class="ssub" data-en="From the bank's notice on the owner's phone to money every till can trust.">Del aviso del banco en el celular del dueño a un pago en el que cada caja puede confiar.</p>
         </div>
         <div class="printer reveal">
           <div class="slot">
@@ -539,18 +699,20 @@
               <div class="tk-h">
                 <img src="img/control-icon.png" alt="" width="40" height="40" loading="lazy" />
                 <b>CONTROL</b>
-                <span data-en="comprobantes al instante · features">comprobantes al instante · funciones</span>
+                <span data-en="payments, instantly · features">pagos al instante · funciones</span>
               </div>
               <ul class="tk">
-                <li><div class="ln1"><span class="q">01</span><span class="nm" data-en="Batch import">Importación en lote</span><span class="ok">✓</span></div><p data-en="Bring in one or many screenshots from the gallery at once.">Trae una o muchas capturas de la galería de una sola vez.</p></li>
-                <li><div class="ln1"><span class="q">02</span><span class="nm" data-en="On-device OCR">OCR en el dispositivo</span><span class="ok">✓</span></div><p data-en="Reads amount, date/time, sender, destination phone and reference with Google ML Kit — no internet.">Lee valor, fecha/hora, remitente, celular destino y referencia con Google ML Kit, sin internet.</p></li>
-                <li><div class="ln1"><span class="q">03</span><span class="nm" data-en="Review before saving">Revisión antes de guardar</span><span class="ok">✓</span></div><p data-en="OCR is never perfect: you confirm or fix each receipt before it's stored.">El OCR nunca es perfecto: confirmas o corriges cada comprobante antes de guardarlo.</p></li>
-                <li><div class="ln1"><span class="q">04</span><span class="nm" data-en="Duplicate detection">Detección de duplicados</span><span class="ok">✓</span></div><p data-en="Spots repeats by image hash, reference or amount + date.">Detecta repetidos por hash de imagen, referencia o valor + fecha.</p></li>
-                <li><div class="ln1"><span class="q">05</span><span class="nm" data-en="Dashboard">Tablero</span><span class="ok">✓</span></div><p data-en="Received today, this week and this month, number of transfers and average.">Recibido hoy, esta semana y este mes, número de transferencias y promedio.</p></li>
-                <li><div class="ln1"><span class="q">06</span><span class="nm" data-en="History &amp; search">Historial y búsqueda</span><span class="ok">✓</span></div><p data-en="Search by name, reference or amount, filter by period, edit or open the original screenshot.">Busca por nombre, referencia o valor, filtra por período, edita o abre la captura original.</p></li>
+                <li><div class="ln1"><span class="q">01</span><span class="nm" data-en="Notice on every till">Aviso en cada caja</span><span class="ok">✓</span></div><p data-en="The capture phone reads the bank's SMS or notification, and the payment appears on each branch's phone within seconds.">El celular captador lee el SMS o la notificación del banco y el pago sale en el celular de cada sede en segundos.</p></li>
+                <li><div class="ln1"><span class="q">02</span><span class="nm" data-en="Used only once">Se usa una sola vez</span><span class="ok">✓</span></div><p data-en="Tapping “Use” marks it as used in every branch: one payment can't pay for two sales.">Al tocar «Usar» queda marcado como usado en todas las sedes: un pago no paga dos ventas.</p></li>
+                <li><div class="ln1"><span class="q">03</span><span class="nm" data-en="Read out loud">En voz alta</span><span class="ok">✓</span></div><p data-en="Each payment is announced, even with the phone locked; if several arrive together, it says the summary.">Cada pago se anuncia, aunque el celular esté bloqueado; si entran varios juntos, dice el resumen.</p></li>
+                <li><div class="ln1"><span class="q">04</span><span class="nm" data-en="Branch by its key">La sede, por su llave</span><span class="ok">✓</span></div><p data-en="Each branch gets paid to its own Bre-B key, QR or account, and Control assigns each payment by the key in the notice.">Cada sede recibe en su llave Bre-B, su QR o su cuenta, y Control reparte cada pago por la llave que trae el aviso.</p></li>
+                <li><div class="ln1"><span class="q">05</span><span class="nm" data-en="Income">Ingresos</span><span class="ok">✓</span></div><p data-en="Today, this week and this month: the total, by branch and by bank.">Hoy, la semana y el mes: el total, por sede y por banco.</p></li>
+                <li><div class="ln1"><span class="q">06</span><span class="nm" data-en="The screenshot, read">El pantallazo, leído</span><span class="ok">✓</span></div><p data-en="On-device OCR (Google ML Kit) for amount, date, sender and reference; flags another number and duplicates.">OCR en el dispositivo (Google ML Kit) para valor, fecha, remitente y referencia; avisa si fue a otro número y detecta duplicados.</p></li>
+                <li><div class="ln1"><span class="q">07</span><span class="nm" data-en="Business, branches, tills">Negocio, sedes y cajas</span><span class="ok">✓</span></div><p data-en="Sign in with email or Google, invite cashiers with a code, and each phone takes one slot of the plan.">Cuenta con correo o Google, invitación a cajeros con un código y cada celular ocupa un cupo del plan.</p></li>
+                <li><div class="ln1"><span class="q">08</span><span class="nm" data-en="Web portal">Portal web</span><span class="ok">✓</span></div><p data-en="Plans by branch and phone, owner renewals, a free trial and the app download.">Planes por sede y celular, renovación del dueño, prueba gratis y descarga de la app.</p></li>
               </ul>
-              <div class="tk-t"><span>TOTAL</span><span data-en="100% on-device">100% en el dispositivo</span></div>
-              <div data-en="no servers · no bank connection">sin servidores · sin conexión con bancos</div>
+              <div class="tk-t"><span>TOTAL</span><span data-en="Android + cloud">Android + nube</span></div>
+              <div data-en="one capture phone · every till in sync">un captador · todas las cajas al tiempo</div>
               <div class="barcode" aria-hidden="true"></div>
             </div>
           </div>
@@ -562,51 +724,65 @@
     <section id="como-esta-hecha">
       <div class="wrap">
         <div class="shead reveal">
-          <div class="sidx"><b>§04</b> / build</div>
+          <div class="sidx"><b>§05</b> / build</div>
           <div>
             <h2 class="stitle" data-scramble data-en="How it's built">Cómo está hecha</h2>
             <p class="ssub" data-en="In plain words.">En palabras sencillas.</p>
           </div>
         </div>
 
-        <figure class="device reveal">
-          <div class="dv-phone">
-            <span class="dv-lbl" data-en="Your phone">Tu teléfono</span>
-            <ul class="dv-chips">
-              <li data-en="Screenshots">Capturas</li>
-              <li>OCR · ML Kit</li>
-              <li data-en="Parser per bank">Parser por banco</li>
-              <li>SQLite · sqflite</li>
-              <li data-en="Dashboard &amp; history">Tablero e historial</li>
-            </ul>
-            <i class="pkt" aria-hidden="true"></i>
+        <figure class="arch reveal">
+          <div class="arch-row">
+            <div class="ar-node">
+              <span class="ar-lbl" data-en="Capture · Android">Captador · Android</span>
+              <h3 data-en="The owner's phone">El celular del dueño</h3>
+              <ul class="ar-chips">
+                <li data-en="Bank notifications">Notificaciones del banco</li>
+                <li data-en="Short-code SMS">SMS de números cortos</li>
+                <li data-en="Native filter · Kotlin">Filtro nativo · Kotlin</li>
+              </ul>
+            </div>
+            <div class="ar-arrow" aria-hidden="true"></div>
+            <div class="ar-node cloud">
+              <span class="ar-lbl" data-en="Cloud · Firebase">Nube · Firebase</span>
+              <h3 data-en="One source of truth">Una sola verdad</h3>
+              <ul class="ar-chips">
+                <li data-en="Auth · email and Google">Auth · correo y Google</li>
+                <li data-en="Real-time Firestore">Firestore en tiempo real</li>
+                <li data-en="Rules + App Check">Reglas + App Check</li>
+                <li data-en="Cloud Functions → push">Cloud Functions → push</li>
+              </ul>
+            </div>
+            <div class="ar-arrow" aria-hidden="true"></div>
+            <div class="ar-node">
+              <span class="ar-lbl" data-en="Tills · Flutter">Cajas · Flutter</span>
+              <h3 data-en="Each branch's phone">El celular de cada sede</h3>
+              <ul class="ar-chips">
+                <li data-en="Live list">Lista en vivo</li>
+                <li data-en="Voice">Voz</li>
+                <li data-en="Use once">Usar una vez</li>
+                <li data-en="Screenshot OCR">OCR del pantallazo</li>
+              </ul>
+            </div>
           </div>
-          <div class="dv-wall" aria-hidden="true"></div>
-          <div>
-            <span class="dv-olbl" data-en="Outside the phone">Fuera del teléfono</span>
-            <ul class="dv-out">
-              <li><svg viewBox="0 0 38 28" aria-hidden="true"><path d="M10 24h19a7 7 0 0 0 0-14 9 9 0 0 0-17-2A7 7 0 0 0 10 24z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 26L34 2" stroke="#ad401a" stroke-width="2.5"/></svg><span data-en="Servers">Servidores</span></li>
-              <li><svg viewBox="0 0 38 28" aria-hidden="true"><path d="M5 10L19 3l14 7zM8 12v10M15 12v10M23 12v10M30 12v10M4 25h30" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 26L34 2" stroke="#ad401a" stroke-width="2.5"/></svg><span data-en="Banks">Bancos</span></li>
-              <li><svg viewBox="0 0 38 28" aria-hidden="true"><circle cx="19" cy="14" r="11" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 14h22M19 3c-6 7-6 15 0 22M19 3c6 7 6 15 0 22" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 26L34 2" stroke="#ad401a" stroke-width="2.5"/></svg><span>Internet</span></li>
-            </ul>
-          </div>
-          <figcaption data-en="<em>100% on-device:</em> screenshots, reading and data never leave the phone.">
-            <em>100% en el dispositivo:</em> las capturas, la lectura y los datos nunca salen del teléfono.
+          <p class="arch-portal"><b data-en="Web portal · React">Portal web · React</b><span data-en="Plans, owner renewals, client administration and the download of the signed app.">Planes, renovaciones del dueño, administración de clientes y descarga de la app firmada.</span></p>
+          <figcaption data-en="<em>Only money goes up:</em> the capture filter lets through notices of money received from trusted banks, and never codes or OTPs.">
+            <em>Solo sube lo que es plata:</em> el filtro del captador deja pasar avisos de dinero recibido de bancos de confianza, y nunca claves ni códigos.
           </figcaption>
         </figure>
 
         <ul class="tech reveal">
-          <li data-en="<strong>Mobile app with Flutter</strong> (Dart) for Android and iOS, from a single codebase."><strong>App móvil con Flutter</strong> (Dart) para Android e iOS, con un solo código base.</li>
-          <li data-en="<strong>Clean architecture per feature:</strong> the domain (rules and receipt parsing) doesn't depend on Flutter or the database, so it's easy to test with real receipt texts."><strong>Arquitectura limpia por feature:</strong> el dominio (reglas y lectura de comprobantes) no depende de Flutter ni de la base de datos, así se prueba fácil con textos de comprobantes reales.</li>
-          <li data-en="<strong>Multi-bank by design:</strong> each bank is a parser that plugs into a registry. Nequi today; adding one is a class plus a line. Every receipt stores its source."><strong>Multi-banco por diseño:</strong> cada banco es un parser que se enchufa a un registro. Nequi hoy; sumar otro es una clase más una línea. Cada comprobante guarda su origen.</li>
-          <li data-en="<strong>Money in cents (integers):</strong> never floating point, to avoid rounding errors."><strong>Dinero en centavos (enteros):</strong> nunca decimales flotantes, para evitar errores de redondeo.</li>
-          <li data-en="<strong>Local database (SQLite):</strong> versioned with tested migrations; efficient aggregation for the dashboard and filters."><strong>Base de datos local (SQLite):</strong> versionada con migraciones probadas; agregaciones eficientes para el tablero y los filtros.</li>
-          <li data-en="<strong>Privacy by design:</strong> screenshots are copied into the app's storage and everything stays on the phone. No servers, no bank connection; it organizes information and doesn't certify the authenticity of the receipts."><strong>Privacidad por diseño:</strong> las capturas se copian al almacenamiento de la app y todo se queda en el teléfono. Sin servidores ni conexión con bancos; organiza información y no certifica la autenticidad de los comprobantes.</li>
+          <li data-en="<strong>Flutter app with clean architecture per feature (Riverpod).</strong> The domain — reading bank notices, assigning the branch, building the spoken phrase, adding up income — is pure Dart with tests, and every new real notice becomes a test case, because banks change their wording without warning."><strong>App Flutter con arquitectura limpia por feature (Riverpod).</strong> El dominio —leer avisos del banco, asignar la sede, armar la frase de voz, sumar ingresos— es Dart puro con pruebas, y cada aviso real nuevo se vuelve un caso de prueba, porque los bancos cambian la redacción sin avisar.</li>
+          <li data-en="<strong>Native capture in Kotlin:</strong> a notification-access service that Android keeps alive even with the app closed, plus the SMS. It recovers notices if the system stopped it, and warns when a Xiaomi's battery saver or autostart setting freezes it."><strong>Captador nativo en Kotlin:</strong> un servicio de acceso a notificaciones que Android mantiene vivo aunque la app esté cerrada, más los SMS. Recupera los avisos si el sistema lo detuvo y avisa cuando el ahorro de batería o el inicio automático de un Xiaomi lo congelan.</li>
+          <li data-en="<strong>Firebase as the backend:</strong> Auth (email and Google), real-time Firestore and security rules tested against attack scenarios. Each phone takes one slot of the plan, and the branch and role come from the membership, not from the phone. App Check on the app and the portal."><strong>Firebase como backend:</strong> Auth (correo y Google), Firestore en tiempo real y reglas de seguridad probadas con casos de ataque. Cada celular ocupa un cupo del plan, y la sede y el rol salen de la membresía, no del celular. App Check en la app y en el portal.</li>
+          <li data-en="<strong>Cloud Functions (Node 22) with FCM push</strong> so the payment is heard even with the phone locked or the app closed. A notice that arrives late (capture phone without internet) is no longer announced."><strong>Cloud Functions (Node 22) con push de FCM</strong> para que el pago suene aunque el celular esté bloqueado o la app cerrada. Un aviso que llega tarde (captador sin internet) ya no se anuncia.</li>
+          <li data-en="<strong>Web portal in React + TypeScript (Vite)</strong> on Firebase Hosting with a strict security policy: plans priced per unit, owner renewals, an admin panel with an editable rate card and the download page for the app, signed with its own key and published by a script from a clean copy of the code."><strong>Portal web en React + TypeScript (Vite)</strong> sobre Firebase Hosting con política de seguridad estricta: planes por unidad, renovaciones del dueño, panel de administración con tarifas editables y la página de descarga de la app, firmada con su propia llave y publicada con un script desde una copia limpia del código.</li>
+          <li data-en="<strong>Money in cents (integers)</strong> and <strong>on-device OCR</strong> with Google ML Kit for the screenshot. It organizes what the bank reports; it doesn't certify the authenticity of receipts."><strong>Dinero en centavos (enteros)</strong> y <strong>OCR en el dispositivo</strong> con Google ML Kit para el pantallazo. Organiza lo que avisa el banco; no certifica la autenticidad de los comprobantes.</li>
         </ul>
         <div class="tags reveal">
-          <span>Flutter</span><span>Dart</span><span>Clean Architecture</span>
-          <span>Google ML Kit</span><span>OCR</span><span>SQLite / sqflite</span>
-          <span>Riverpod</span><span data-en="On-device">En el dispositivo</span><span>Android · iOS</span>
+          <span>Flutter</span><span>Dart</span><span>Kotlin</span><span>Riverpod</span><span>Clean Architecture</span>
+          <span>Firebase Auth</span><span>Firestore</span><span>Cloud Functions</span><span>FCM</span><span>App Check</span>
+          <span>React</span><span>TypeScript</span><span>Vite</span><span>Google ML Kit</span><span>Android</span>
         </div>
       </div>
     </section>
@@ -615,11 +791,12 @@
     <section class="close">
       <div class="wrap">
         <div class="shead reveal" style="margin-bottom:18px">
-          <div class="sidx"><b>§05</b> / fin</div>
+          <div class="sidx"><b>§06</b> / fin</div>
           <div></div>
         </div>
-        <p class="big reveal" data-en="Receipts, <em>instantly</em>.">Comprobantes <em>al instante</em>.</p>
+        <p class="big reveal" data-en="Every till, <em>instantly</em>.">Cada caja, <em>al instante</em>.</p>
         <div class="clinks reveal">
+          <a href="https://gestionconsignaciones.web.app" target="_blank" rel="noopener"><span class="k" data-en="Control's portal">Portal de Control</span><span class="v" data-en="Plans, free trial and download">Planes, prueba gratis y descarga</span><span class="ar" aria-hidden="true">↗</span></a>
           <a href="../"><span class="k" data-en="Portfolio">Portafolio</span><span class="v" data-en="See all projects">Ver todos los proyectos</span><span class="ar" aria-hidden="true">←</span></a>
           <a href="https://wa.me/573128569219" target="_blank" rel="noopener"><span class="k">WhatsApp</span><span class="v">+57 312 856 9219</span><span class="ar" aria-hidden="true">↗</span></a>
           <a href="mailto:cecaza1085263@gmail.com"><span class="k" data-en="Email">Correo</span><span class="v">cecaza1085263@gmail.com</span><span class="ar" aria-hidden="true">↗</span></a>
@@ -716,7 +893,179 @@
       els.forEach(function(e){ io.observe(e); });
     })();
 
-    // ---------- §01 Escáner OCR: línea láser, bloques, campos que vuelan, verificación ----------
+    // ---------- §01 En vivo: aviso del banco → nube → cada caja ----------
+    (function(){
+      var live = document.getElementById('live'); if(!live) return;
+      var $ = function(id){ return document.getElementById(id); };
+      var stack = $('lk-stack'), wire = $('lv-wire'), simBtn = $('lv-sim'), voiceBtn = $('lv-voice'),
+          hint = $('lv-hint'), totEl = $('lv-tot'), clockEl = $('lk-time');
+      var CAJAS = ['Centro', 'Norte'];
+      var KEYS = { Centro:'@tiendacentro', Norte:'@tiendanorte' };
+      var NAMES = ['LAURA GÓMEZ','ANDRÉS ROJAS','DIANA CASTRO','JORGE MEDINA','PAOLA SUÁREZ','CAMILO PÉREZ','LUISA OCAMPO','FELIPE ARIAS'];
+      var AMOUNTS = [18500, 23000, 35000, 42000, 56500, 85000, 120000, 9800, 64000];
+      var CAN_SPEAK = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+      var T = {
+        es:{ now:'ahora', app:'Mensajes · Banco', sms:'Recibiste una transferencia por {a} de {n} {k}.', key:'en tu llave', acct:'en tu cuenta *4821',
+             use:'Usar', usedHere:'Usado aquí', usedIn:'Usado en {c}', none:'Sin llave', says:'🔊 Dice', empty:'Esperando pagos…',
+             sim:'▶ Simular un pago', simBusy:'Llegando…', vOn:'🔊 Voz: sí', vOff:'🔇 Voz: no',
+             today:'Hoy', total:'Total', noKey:'Sin llave',
+             hStart:'Toca «Usar» en una caja y mira la otra.', hNew:'Entró {a} de {n}: sede {s}.', hNewNone:'Entró {a} de {n}, sin llave de sede.',
+             hUsed:'Listo: quedó usado en {c}, y en la otra caja ya no se puede usar.',
+             say:'Recibiste una consignación de {p} pesos de {n}.' },
+        en:{ now:'now', app:'Messages · Bank', sms:'You received a transfer of {a} from {n} {k}.', key:'to your key', acct:'to your account *4821',
+             use:'Use', usedHere:'Used here', usedIn:'Used in {c}', none:'No key', says:'🔊 Says', empty:'Waiting for payments…',
+             sim:'▶ Simulate a payment', simBusy:'Arriving…', vOn:'🔊 Voice: on', vOff:'🔇 Voice: off',
+             today:'Today', total:'Total', noKey:'No key',
+             hStart:'Tap “Use” on one till and watch the other.', hNew:'{a} from {n} came in: {s} branch.', hNewNone:'{a} from {n} came in, with no branch key.',
+             hUsed:'Done: it was used in {c}, and the other till can no longer use it.',
+             say:'You received a payment of {p} pesos from {n}.' }
+      };
+      function lg(){ return document.documentElement.lang === 'en' ? 'en' : 'es'; }
+      function L(){ return T[lg()]; }
+      function fill(s, o){ return s.replace(/\{(\w)\}/g, function(_, k){ return o[k] != null ? o[k] : ''; }); }
+      function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+      function pesos(n){ var s = String(n), out = ''; while(s.length > 3){ out = '.' + s.slice(-3) + out; s = s.slice(0, -3); } return '$ ' + s + out; }
+      function clock(d){ var h = d.getHours() % 12 || 12, m = ('0' + d.getMinutes()).slice(-2); return h + ':' + m; }
+      function hhmm(d){ return clock(d) + (lg() === 'en' ? (d.getHours() < 12 ? ' AM' : ' PM') : (d.getHours() < 12 ? ' a. m.' : ' p. m.')); }
+      function title(n){ return n.toLowerCase().replace(/(^|\s)(\S)/g, function(_, a, b){ return a + b.toUpperCase(); }); }
+
+      var nextId = 1;
+      var payments = [{ id:0, name:'MARTA LÓPEZ', amount:42500, sede:'Norte', at:new Date(Date.now() - 6*60000), usedBy:'Norte' }];
+      var notices = [];            // ids en la pantalla de bloqueo (más nuevo primero)
+      var pending = null;          // ya avisó el banco, pero aún no llega a las cajas
+      var hintState = { k:'hStart', o:{} };
+      var fresh = null, busy = false, voice = false, auto = !REDUCE, visible = false, started = false, autoT = 0;
+      var timers = [];
+      function later(ms, fn){ timers.push(setTimeout(fn, ms)); }
+
+      function randomPayment(){
+        var prev = payments[0], name;
+        do { name = NAMES[(Math.random()*NAMES.length)|0]; } while(prev && name === prev.name);
+        var r = Math.random(), sede = r < .45 ? 'Centro' : r < .87 ? 'Norte' : null;
+        return { id:nextId++, name:name, amount:AMOUNTS[(Math.random()*AMOUNTS.length)|0], sede:sede, at:new Date(), usedBy:null };
+      }
+      function find(id){ for(var i = 0; i < payments.length; i++){ if(payments[i].id === id) return payments[i]; } return null; }
+
+      function renderLock(){
+        var t = L();
+        clockEl.textContent = clock(new Date());
+        if(!notices.length){ stack.innerHTML = '<li class="lk-empty" style="background:none;color:inherit">' + esc(t.empty) + '</li>'; return; }
+        stack.innerHTML = notices.map(function(id, i){
+          var p = find(id); if(!p) return '';
+          var k = p.sede ? t.key + ' <span class="key">' + esc(KEYS[p.sede]) + '</span>' : esc(t.acct);
+          return '<li class="' + (i === 0 ? 'new' : 'old') + '"><div class="nh"><span>' + esc(t.app) + '</span><span>' + esc(i === 0 ? t.now : hhmm(p.at)) + '</span></div>' +
+                 fill(esc(t.sms), { a:esc(pesos(p.amount)), n:esc(p.name), k:k }) + '</li>';
+        }).join('');
+      }
+      function renderCajas(){
+        var t = L();
+        live.querySelectorAll('.caja').forEach(function(cj){
+          var caja = cj.getAttribute('data-caja');
+          cj.querySelector('.cj-list').innerHTML = payments.filter(function(p){ return p.id !== pending; }).map(function(p){
+            var sd = p.sede ? '<span class="sd">' + esc(p.sede) + '</span>' : '<span class="sd none">' + esc(t.none) + '</span>';
+            var act = p.usedBy === null
+              ? '<button type="button" data-use="' + p.id + '" data-caja="' + caja + '">' + esc(t.use) + ' ' + esc(pesos(p.amount)) + '</button>'
+              : '<span class="st' + (p.usedBy === caja ? ' mine' : '') + '">' + esc(p.usedBy === caja ? t.usedHere : fill(t.usedIn, { c:p.usedBy })) + '</span>';
+            return '<li class="pay' + (p.id === fresh ? ' fresh' : '') + (p.usedBy ? ' used' : '') + '" data-id="' + p.id + '"><span class="am">' + esc(pesos(p.amount)) + '</span>' + sd +
+                   '<span class="nm">' + esc(p.name) + ' · ' + esc(hhmm(p.at)) + '</span>' + act + '</li>';
+          }).join('');
+        });
+      }
+      function renderTotals(){
+        var t = L(), sum = { all:0, Centro:0, Norte:0, none:0 };
+        payments.forEach(function(p){ if(p.id === pending) return; sum.all += p.amount; sum[p.sede || 'none'] += p.amount; });
+        totEl.innerHTML = '<span class="all">' + esc(t.today) + ' · ' + esc(t.total) + ' <b>' + esc(pesos(sum.all)) + '</b></span>' +
+          '<span>Centro <b>' + esc(pesos(sum.Centro)) + '</b></span><span>Norte <b>' + esc(pesos(sum.Norte)) + '</b></span>' +
+          '<span>' + esc(t.noKey) + ' <b>' + esc(pesos(sum.none)) + '</b></span>';
+      }
+      function setButtons(){
+        var t = L();
+        simBtn.textContent = busy ? t.simBusy : t.sim; simBtn.disabled = busy;
+        voiceBtn.hidden = !CAN_SPEAK;
+        voiceBtn.textContent = voice ? t.vOn : t.vOff; voiceBtn.setAttribute('aria-pressed', String(voice));
+      }
+      function renderHint(){ hint.textContent = fill(L()[hintState.k], hintState.o); }
+      function setHint(k, o){ hintState = { k:k, o:o || {} }; renderHint(); }
+      function renderAll(){ renderLock(); renderCajas(); renderTotals(); setButtons(); renderHint(); }
+
+      function phrase(p){ return fill(L().say, { p:p.amount, n:title(p.name) }); }
+      function announce(p){
+        var t = L(), who = p.sede ? [p.sede] : CAJAS;   // suena en la caja de su sede; sin llave, en todas
+        live.querySelectorAll('.caja').forEach(function(cj){
+          var say = cj.querySelector('.say');
+          if(who.indexOf(cj.getAttribute('data-caja')) < 0){ say.classList.remove('on'); return; }
+          say.innerHTML = '<b>' + esc(t.says) + '</b>«' + esc(phrase(p)) + '»';
+          say.classList.add('on');
+        });
+        later(3600, function(){ live.querySelectorAll('.say').forEach(function(s){ s.classList.remove('on'); }); });
+        if(voice && CAN_SPEAK){
+          try{ var u = new SpeechSynthesisUtterance(phrase(p)); u.lang = lg() === 'en' ? 'en-US' : 'es-CO'; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){}
+        }
+      }
+
+      function simulate(){
+        if(busy) return;
+        var p = randomPayment();
+        busy = true; pending = p.id;
+        payments.unshift(p); payments = payments.slice(0, 4);
+        notices.unshift(p.id); notices = notices.slice(0, 3);
+        // el aviso sale en la pantalla de bloqueo; las cajas todavía no lo tienen
+        renderLock(); renderCajas(); setButtons();
+        function arrive(){
+          wire.classList.remove('go'); busy = false; pending = null; fresh = p.id;
+          renderCajas(); renderTotals(); setButtons(); announce(p);
+          setHint(p.sede ? 'hNew' : 'hNewNone', { a:pesos(p.amount), n:title(p.name), s:p.sede });
+          later(4200, function(){ if(fresh === p.id){ fresh = null; renderCajas(); } });
+        }
+        if(REDUCE){ arrive(); return; }
+        later(650, function(){ wire.classList.remove('go'); void wire.offsetWidth; wire.classList.add('go'); });
+        later(650 + 1150, arrive);
+      }
+
+      function stopAuto(){ auto = false; clearTimeout(autoT); }
+      function loop(){
+        clearTimeout(autoT);
+        if(!auto) return;
+        autoT = setTimeout(function(){
+          if(auto && visible && !document.hidden) simulate();
+          loop();
+        }, 6500);
+      }
+
+      simBtn.addEventListener('click', function(){ stopAuto(); simulate(); });
+      voiceBtn.addEventListener('click', function(){
+        stopAuto(); voice = !voice; setButtons();
+        if(!voice && CAN_SPEAK){ try{ speechSynthesis.cancel(); }catch(e){} }
+      });
+      live.addEventListener('click', function(e){
+        var b = e.target.closest('button[data-use]'); if(!b) return;
+        stopAuto();
+        var p = find(+b.getAttribute('data-use')), caja = b.getAttribute('data-caja');
+        if(!p || p.usedBy) return;
+        p.usedBy = caja; renderCajas();
+        setHint('hUsed', { c:caja });
+        // devuelve el foco al mismo pago en la misma caja
+        var cj = live.querySelector('.caja[data-caja="' + caja + '"]'), st = cj && cj.querySelector('.pay[data-id="' + p.id + '"] .st');
+        if(st){ st.setAttribute('tabindex', '-1'); st.focus({ preventScroll:true }); }
+      });
+
+      function start(){
+        if(started) return; started = true;
+        if(REDUCE){ simulate(); return; }
+        later(900, function(){ simulate(); loop(); });
+      }
+      if('IntersectionObserver' in window){
+        new IntersectionObserver(function(en){
+          visible = en[0].isIntersecting;
+          if(visible) start();
+        }, { threshold:.25 }).observe(live);
+      } else { visible = true; start(); }
+
+      document.addEventListener('site-lang', renderAll);
+      renderAll();
+    })();
+
+    // ---------- §02 Escáner OCR: línea láser, bloques, campos que vuelan, verificación ----------
     (function(){
       var $ = function(id){ return document.getElementById(id); };
       var lab = $('lab'), scr = $('scr'), ov = $('ov'), laser = $('laser'), scanned = $('scanned'),

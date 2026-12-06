@@ -544,7 +544,7 @@
                 <li data-en="<strong>Turno</strong> — booking SaaS with an upfront deposit and WhatsApp reminders (Next.js + Supabase + Wompi). In production."><strong>Turno</strong> — SaaS de agenda con anticipo al reservar y recordatorios por WhatsApp (Next.js + Supabase + Wompi). En producción.</li>
                 <li data-en="<strong>Dulce Espera</strong> — pregnancy app in Flutter with offline-first, partner sync and in-app payments. Published on Google Play."><strong>Dulce Espera</strong> — App de embarazo en Flutter con offline-first, sincronización en pareja y pagos in-app. Publicada en Google Play.</li>
                 <li data-en="<strong>Cinexa</strong> — movie app in Flutter to master clean architecture and dependency injection."><strong>Cinexa</strong> — App de cine en Flutter para dominar clean architecture e inyección de dependencias.</li>
-                <li data-en="<strong>Control</strong> — Flutter app that reads payment-receipt screenshots with on-device OCR, verifies the destination number and detects duplicates. 100% on-device."><strong>Control</strong> — App Flutter que lee comprobantes de pago con OCR en el dispositivo, verifica el número de destino y detecta duplicados. 100% en el dispositivo.</li>
+                <li data-en="<strong>Control</strong> — the bank's payment notices on every till, live: a capture phone reads them and each branch sees, hears and uses each payment only once (Flutter + Kotlin + Firebase, React portal). <a href='control/'>See the project →</a>"><strong>Control</strong> — los avisos de pago del banco en cada caja, en vivo: un celular captador los lee y cada sede ve, oye y usa cada pago una sola vez (Flutter + Kotlin + Firebase, portal en React). <a href="control/">Ver el proyecto →</a></li>
               </ul>
             </div>
           </li>
@@ -640,8 +640,8 @@
                   <li data-en="Deposit via Nequi, Bre-B or Wompi">Anticipo por Nequi, Bre-B o Wompi</li>
                   <li data-en="Booking page in each business's own color and photos">Página de reservas con el color y las fotos de cada negocio</li>
                   <li data-en="One-tap WhatsApp reminders">Recordatorios por WhatsApp en un toque</li>
-                  <li data-en="Clients reschedule without cancelling">El cliente cambia la hora sin cancelar</li>
-                  <li data-en="“Close out your day” on the dashboard and by push">"Cierra tu día" en el panel y por push</li>
+                  <li data-en="Agenda with the day's free gaps, per professional">Agenda con los huecos libres, por profesional</li>
+                  <li data-en="Client profile with a note · reports on who comes back">Ficha y nota por cliente · reportes de quién vuelve</li>
                   <li data-en="No double booking, enforced by the database">Sin doble reserva, garantizado por la base de datos</li>
                 </ul>
               </div>
@@ -676,11 +676,11 @@
                 </p>
                 <ul class="feat">
                   <li data-en="Deadlines from Decree 2229 of 2023, by tax ID">Fechas del Decreto 2229 de 2023, por NIT</li>
+                  <li data-en="PILA and employer duties, each with its date">PILA y lo del empleador, cada uno con su fecha</li>
                   <li data-en="Reads the RUT PDF in the browser">Lee el RUT en PDF en el navegador</li>
                   <li data-en="Client upload link, no account">Enlace del cliente, sin cuenta</li>
-                  <li data-en="Daily 7 a.m. push notice">Aviso diario por push a las 7 a. m.</li>
-                  <li data-en="Income-tax projection per company">Proyección de renta por empresa</li>
-                  <li data-en="3 plans with Wompi · up to 3 people per office">3 planes con Wompi · hasta 3 por oficina</li>
+                  <li data-en="7 a.m. push, plus 30, 15, 7 and 3 days ahead">Push a las 7 a. m. y 30, 15, 7 y 3 días antes</li>
+                  <li data-en="Today as a list or a calendar · income-tax projection">Hoy en lista o calendario · proyección de renta</li>
                 </ul>
               </div>
               <div class="tags">
@@ -735,13 +735,14 @@
                 <span class="badge live" data-en="Live">En vivo</span>
               </div>
               <div class="kind" data-en="Attendance with a biometric terminal · Flutter + .NET">Asistencia con lector biométrico · Flutter + .NET</div>
-              <p data-en="Attendance system in production at SAMIT: the fingerprint and face terminal <strong>pushes every check-in</strong> to its own server — no VPN, no open ports — and the app shows it <strong>live</strong>. Lateness, early exits and absences, <strong>time-off and overtime requests</strong> with approval and an <strong>Excel report</strong>. <strong>Flutter</strong> (Android, web/PWA and Windows) over <strong>ASP.NET Core on .NET 10</strong>, ready for <strong>rotating shifts and multiple sites</strong>.">
+              <p data-en="Attendance system in production at SAMIT: the fingerprint and face terminal <strong>pushes every check-in</strong> to its own server — no VPN, no open ports — and the app shows it <strong>live</strong>. Lateness, early exits and absences, <strong>time-off and overtime requests</strong> with approval and an <strong>Excel report</strong>. <strong>Flutter</strong> (Android, web/PWA and Windows) over <strong>ASP.NET Core on .NET 10</strong>, ready for <strong>rotating shifts, multiple sites and clocking in from the phone with GPS and a photo</strong>.">
                 Sistema de asistencia en producción en SAMIT: el lector de huella y rostro <strong>empuja
                 cada marcación</strong> a un servidor propio —sin VPN ni puertos abiertos— y la app la
                 muestra <strong>en vivo</strong>. Tardanzas, salidas tempranas y ausencias, <strong>permisos
                 y horas extra</strong> con aprobación e <strong>informe en Excel</strong>.
                 <strong>Flutter</strong> (Android, web/PWA y Windows) sobre <strong>ASP.NET Core .NET
-                10</strong>, listo para <strong>turnos rotativos y varias sedes</strong>.
+                10</strong>, listo para <strong>turnos rotativos, varias sedes y marcar desde el celular con
+                GPS y foto</strong>.
               </p>
               <div class="tags">
                 <span>Flutter</span><span>.NET 10</span><span>ASP.NET Core</span><span>SQLite</span>
@@ -813,21 +814,24 @@
               <div class="phead">
                 <div class="pico"><img src="control/img/control-icon.png" alt="Icono de Control" width="56" height="56" loading="lazy" decoding="async" /></div>
                 <h3>Control</h3>
-                <span class="badge work" data-en="In development">En desarrollo</span>
+                <span class="badge work" data-en="v0.4 · Android">v0.4 · Android</span>
               </div>
-              <div class="kind" data-en="Receipt verification app · Flutter">App de verificación de comprobantes · Flutter</div>
-              <p data-en="Reads payment-receipt screenshots (Nequi and more) with <strong>on-device OCR</strong> to extract amount, date, sender and reference. It warns when a transfer was sent to a <strong>different number</strong> — the recycled-screenshot trick — and detects duplicates. <strong>100% on-device</strong>: no servers, no bank connection.">
-                Lee capturas de comprobantes de pago (Nequi y más) con <strong>OCR en el dispositivo</strong>
-                para extraer valor, fecha, remitente y referencia. Avisa cuando la transferencia fue a un
-                <strong>número distinto</strong> —el truco del pantallazo reciclado— y detecta duplicados.
-                <strong>100% en el dispositivo</strong>: sin servidores ni conexión con bancos.
+              <div class="kind" data-en="Payment notices on every till · Flutter + Firebase">Avisos de pago en cada caja · Flutter + Firebase</div>
+              <p data-en="The bank tells the owner; <strong>Control tells every till</strong>. A capture phone reads the bank's notice (SMS or app notification) and within seconds the payment shows up on each branch's phone, <strong>read out loud</strong>, assigned by its <strong>Bre-B key</strong> and <strong>usable only once</strong>. A native filter only lets through notices from trusted banks, and it still reads the customer's screenshot with <strong>on-device OCR</strong>. Plans, renewals and the download live on its web portal.">
+                El banco le avisa al dueño; <strong>Control le avisa a cada caja</strong>. Un celular captador
+                lee el aviso del banco (SMS o notificación) y en segundos el pago sale en el celular de cada
+                sede, <strong>en voz alta</strong>, asignado por su <strong>llave Bre-B</strong> y para
+                <strong>usarse una sola vez</strong>. Un filtro nativo solo deja pasar avisos de bancos de
+                confianza, y sigue leyendo el pantallazo del cliente con <strong>OCR en el dispositivo</strong>.
+                Planes, renovaciones y descarga, en su portal web.
               </p>
               <div class="tags">
-                <span>Flutter</span><span>Dart</span><span>Google ML Kit</span><span>OCR</span>
-                <span>SQLite</span><span>Clean Architecture</span><span data-en="On-device">Offline</span>
+                <span>Flutter</span><span>Kotlin</span><span>Firebase</span><span>Firestore</span>
+                <span>Cloud Functions</span><span>FCM</span><span>React</span><span>TypeScript</span><span>Google ML Kit</span>
               </div>
               <div class="links">
                 <a class="btn btn-ink" href="control/" data-en="About the project →">Conocer el proyecto →</a>
+                <a class="btn btn-line" href="https://gestionconsignaciones.web.app" target="_blank" rel="noopener" data-en="Control's portal ↗">Portal de Control ↗</a>
               </div>
             </div>
           </article>
@@ -1146,7 +1150,7 @@
           energy += Math.abs(p.vx) + Math.abs(p.vy);
         }
         // el código "vive": algunos glifos mutan
-        for(var j=0;j<6;j++){ P[(Math.random()*P.length)|0].g = (Math.random()*GLYPHS.length)|0; }
+        if(P.length) for(var j=0;j<6;j++){ P[(Math.random()*P.length)|0].g = (Math.random()*GLYPHS.length)|0; }
         var settled = energy/P.length < .04 && !mouse.on;
         if(settled && (fc++ % 5)) return; // en reposo: ~12 fps, suficiente para las mutaciones
         draw();
