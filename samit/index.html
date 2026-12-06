@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title data-en="SAMIT business suite — Field sales, ERP and backend | Cesar Carvajal">Suite empresarial SAMIT — Fuerza de ventas, ERP y backend | Cesar Carvajal</title>
-  <meta name="description" data-en="Real case: software ecosystem for SAMIT (Colombia). Offline-first field sales app in .NET MAUI with Bluetooth printing and a restaurant mode (table map, kitchen screen), an online store per company whose orders go into the ERP, and a backend with invoicing, inventory, accounting and payroll." content="Caso real: ecosistema de software para SAMIT (Colombia). App de fuerza de ventas offline-first en .NET MAUI con impresión Bluetooth y modo restaurante (mapa de mesas, pantalla de cocina), tienda en línea por empresa con pedidos que entran al ERP, y backend con facturación, inventario, contabilidad y nómina." />
+  <meta name="description" data-en="Real case: software ecosystem for SAMIT (Colombia). Offline-first field sales app in .NET MAUI with Bluetooth printing and a restaurant mode, an online store per company whose orders go into the ERP, a POS server so store tills keep invoicing without internet, a read-only MCP connector, and a backend with invoicing, inventory, accounting and payroll." content="Caso real: ecosistema de software para SAMIT (Colombia). App de fuerza de ventas offline-first en .NET MAUI con impresión Bluetooth y modo restaurante, tienda en línea por empresa con pedidos que entran al ERP, servidor POS para que las cajas facturen sin internet, conector MCP de solo lectura y backend con facturación, inventario, contabilidad y nómina." />
   <meta name="author" content="Cesar Carvajal" />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#eef0ea" />
@@ -83,7 +83,9 @@
     .lang{display:inline-flex;border:1px solid var(--ink);margin-left:8px}
     .lang button{background:transparent;color:var(--ink);border:0;padding:6px 9px;font:700 .72rem var(--mono);cursor:pointer}
     .lang button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-    @media (max-width:900px){ .menu a{display:none} .menu .appname{border-left:0;margin-left:0} }
+    .menu a{white-space:nowrap}
+    @media (max-width:1100px){ .menu a{padding:8px 5px} }
+    @media (max-width:1000px){ .menu a{display:none} .menu .appname{border-left:0;margin-left:0} }
     @media (max-width:520px){ .brand .yr{display:none} }
     @media (max-width:380px){ .menu .appname span{display:none} }
 
@@ -537,7 +539,113 @@
       .s-jump{display:inline}
     }
 
-    /* §06 capturas: filmstrip */
+    /* §06 servidor POS: cajas → servidor de la tienda → ERP */
+    .feats [data-g="d"]{--c:var(--yellow)} .feats [data-g="t"]{--c:var(--orange)}
+    .pvd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,.95fr);border:1px solid var(--ink);background:var(--paper)}
+    .pv-pane{min-width:0;display:flex;flex-direction:column}
+    .pv-pane + .pv-pane{border-left:1px solid var(--ink)}
+    .pvd .s-gate,.cxd .s-gate{grid-area:auto}   /* .s-gate se reutiliza por el estilo oscuro; su grid-area es de §05 */
+    .pv-tills{background-color:var(--paper-2);background-image:linear-gradient(rgba(14,21,36,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(14,21,36,.06) 1px,transparent 1px);background-size:22px 22px}
+    .pv-tills .r-h,.pv-erp .r-h{background:var(--paper)}
+    .pv-tl{display:grid;gap:16px;padding:16px;align-content:start}
+    .pv-till{min-width:0;display:flex;flex-direction:column;background:#fff;border:1.5px solid var(--ink);box-shadow:5px 5px 0 var(--yellow);color:#151a26}
+    .pv-th{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--ink);color:#c9d3e6;font:500 .62rem var(--mono);padding:6px 10px;text-transform:uppercase;letter-spacing:.05em}
+    .pv-th b{color:#fff;font-weight:700}
+    .pv-th .x{color:var(--orange)}
+    .pv-sale{list-style:none;display:grid;gap:3px;padding:9px 10px 4px;font:500 .72rem var(--mono)}
+    .pv-sale li{display:flex;justify-content:space-between;gap:10px}
+    .pv-sale li span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .pv-sale li span:last-child{white-space:nowrap}
+    .pv-tot{display:flex;justify-content:space-between;gap:10px;margin:2px 10px 0;padding-top:5px;border-top:1px dashed #c3c9d4;font-weight:800;font-size:.9rem}
+    .pv-tot span:last-child{font-family:var(--mono)}
+    .pv-pay{all:unset;box-sizing:border-box;cursor:pointer;margin:9px 10px 10px;text-align:center;background:var(--signal);color:#fff;font-weight:700;font-size:.84rem;padding:9px 12px;border:1.5px solid var(--ink)}
+    .pv-pay:hover{background:var(--signal-ink)}
+    .pv-pay[aria-disabled="true"]{opacity:.45;cursor:progress}
+    .pv-pay:focus-visible{outline:2px solid var(--orange-ink);outline-offset:2px}
+    .pv-tick{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:0 10px 10px;background:var(--receipt);border:1px dashed #b9b2a0;padding:6px 8px;font:500 .66rem/1.5 var(--mono);color:#1a1a1a}
+    .pv-tick b{font-weight:700}
+    .pv-tick.fresh{animation:flash 1.2s ease}
+    .pv-chip{font:700 .56rem var(--mono);text-transform:uppercase;letter-spacing:.03em;padding:2px 6px;white-space:nowrap;background:var(--yellow);color:var(--ink)}
+    .pv-chip.ok{background:var(--green)}
+    .pv-nodes{display:grid;gap:6px;padding:12px 12px 2px}
+    .pv-node{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #2b3550;padding:7px 9px;font:500 .68rem/1.4 var(--mono)}
+    .pv-node b{color:#fff}
+    .pv-node small{display:block;color:#8f9ab0;font-size:.6rem}
+    .pv-node.down{border-style:dashed}
+    .pv-role{font:700 .56rem var(--mono);padding:2px 6px;text-transform:uppercase;letter-spacing:.04em;background:#2b3550;color:#c9d3e6;white-space:nowrap}
+    .pv-role.on{background:var(--green);color:var(--ink)}
+    .pv-role.down{background:var(--orange);color:var(--ink)}
+    .pv-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 10px;padding:6px 12px 0;font:500 .64rem/1.5 var(--mono);color:#8f9ab0}
+    .pv-meta b{color:#fff}
+    .pv-meta .q,.pv-meta .q b{color:var(--yellow)}
+    .pv-net{margin:16px 16px 0;padding:6px 9px;border:1.5px solid var(--ink);background:#e8f4df;color:#22420c;font:700 .62rem/1.45 var(--mono);text-transform:uppercase;letter-spacing:.04em}
+    .pv-net.off{background:#fff3df;color:#5a3305}
+    .pv-erp .e-win{flex:0 0 auto;margin-top:10px}
+    .pv-inv{list-style:none}
+    .pv-inv li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 10px;border-bottom:1px solid #e6e9ef;font-size:.76rem;line-height:1.3}
+    .pv-inv li.fresh{animation:flash 1.4s ease}
+    .pv-inv .n,.pv-inv .v{font:700 .7rem var(--mono);white-space:nowrap}
+    .pv-inv small{display:block;color:#5a6273;font-size:.64rem}
+    .pv-cnt{padding:8px 10px;font:500 .66rem var(--mono);color:var(--muted)}
+    .pv-cnt b{color:var(--ink)}
+    #pvS1{min-width:0}
+    #pvS1[aria-disabled="true"]{opacity:.42;cursor:progress;transform:none;box-shadow:none}
+    @media (max-width:560px){ #pvS1{grid-column:1/-1} #pvReset{grid-column:1/-1;justify-self:start} }
+    @media (max-width:1000px){
+      .pvd{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"tills tills" "srv erp"}
+      .pv-tills{grid-area:tills} .pvd .s-gate{grid-area:srv} .pv-erp{grid-area:erp}
+      .pvd .s-gate{border-left:0;border-top:1px solid var(--ink)} .pv-erp{border-top:1px solid var(--ink)}
+      .pv-tl{grid-template-columns:1fr 1fr}
+      .pvd .g-log{min-height:0}
+    }
+    @media (max-width:640px){
+      .pvd{grid-template-columns:minmax(0,1fr);grid-template-areas:"tills" "srv" "erp"}
+      .pv-erp{border-left:0}
+      .pv-tl{grid-template-columns:minmax(0,1fr);padding:12px}
+      .pv-net{margin:12px 12px 0} .pv-erp .e-win{margin:10px 12px 12px}
+    }
+
+    /* §07 conector MCP: chat del cliente → conector → ERP (solo lectura) */
+    .cxd{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);border:1px solid var(--ink);background:var(--paper)}
+    .cx-pane{min-width:0;display:flex;flex-direction:column}
+    .cx-pane + .cx-pane{border-left:1px solid var(--ink)}
+    .cx-chatp{background-color:var(--paper-2);background-image:linear-gradient(rgba(14,21,36,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(14,21,36,.06) 1px,transparent 1px);background-size:22px 22px}
+    .cx-chatp .r-h{background:var(--paper)}
+    .cx-win{flex:1;min-width:0;display:flex;flex-direction:column;margin:16px;background:#fff;border:1.5px solid var(--ink);box-shadow:6px 6px 0 var(--blue);color:#151a26}
+    .cx-top{display:flex;align-items:center;gap:8px;background:#e3e7ee;border-bottom:1px solid var(--ink);padding:6px 10px;font:700 .62rem var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-2)}
+    .cx-top i{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--orange);border:1px solid var(--ink)}
+    .cx-top.on i{background:var(--green)}
+    .cx-top span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .cx-msgs{height:380px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:12px;background:#f6f7f9}
+    .cx-msgs:focus-visible{outline:2px solid var(--signal-ink);outline-offset:-2px}
+    .cx-b{max-width:88%;padding:8px 11px;font-size:.84rem;line-height:1.45;background:#fff;border:1px solid #d9dde5}
+    .cx-b.u{align-self:flex-end;background:var(--ink);color:#fff;border-color:var(--ink)}
+    .cx-b.a{align-self:flex-start}
+    .cx-b b{font-family:var(--mono);font-weight:700;font-size:.92em;white-space:nowrap}
+    .cx-b .btn{margin-top:8px;padding:8px 12px;font-size:.8rem}
+    .cx-tool{align-self:flex-start;max-width:100%;font:700 .62rem/1.5 var(--mono);background:#eef3fc;color:var(--signal-ink);border:1px dashed var(--signal);padding:4px 8px;overflow-wrap:anywhere}
+    .cx-tool i{font-style:normal;color:var(--green-ink)}
+    .cx-tool.no{background:#fff3df;color:var(--orange-ink);border-color:var(--orange)}
+    .cx-sys{align-self:center;max-width:100%;text-align:center;font:700 .62rem var(--mono);text-transform:uppercase;letter-spacing:.04em;color:#22420c;background:#e8f4df;padding:4px 9px}
+    .cx-dots{align-self:flex-start;display:inline-flex;gap:4px;padding:10px 12px;background:#fff;border:1px solid #d9dde5}
+    .cx-dots i{width:6px;height:6px;border-radius:50%;background:#8f9ab0;animation:cxdot 1s ease-in-out infinite}
+    .cx-dots i:nth-child(2){animation-delay:.15s} .cx-dots i:nth-child(3){animation-delay:.3s}
+    @keyframes cxdot{50%{transform:translateY(-4px);opacity:.5}}
+    .cx-login{align-self:stretch;margin:2px 4% 0;background:#fff;border:1.5px solid var(--ink);box-shadow:4px 4px 0 var(--green)}
+    .cx-lh{display:flex;justify-content:space-between;gap:8px;background:var(--signal);color:#fff;padding:6px 10px;font:700 .62rem var(--mono);text-transform:uppercase;letter-spacing:.04em}
+    .cx-lb{display:grid;gap:7px;padding:10px 12px 12px;font-size:.8rem}
+    .cx-f{display:grid;gap:3px;font-size:.7rem;font-weight:700}
+    .cx-f span{font:500 .8rem var(--mono);background:#eef1f6;border:1.5px solid #c3c9d4;padding:6px 8px}
+    .cx-lb small{color:#5a6273;font-size:.68rem;line-height:1.4}
+    .cx-lb .s-btn:focus-visible{outline:2px solid var(--orange-ink);outline-offset:2px}
+    .cx-chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-top:1px solid #d9dde5;background:#fff}
+    .cx-chips p{width:100%;font:500 .66rem var(--mono);color:var(--muted)}
+    .cx-chips .r-chip{font-size:.64rem;text-transform:none;letter-spacing:0;line-height:1.35}
+    .cx-chips .r-chip[disabled]{opacity:.4;cursor:not-allowed;background:var(--paper)}
+    @media (max-width:900px){ .cxd{grid-template-columns:minmax(0,1fr)} .cx-pane + .cx-pane{border-left:0;border-top:1px solid var(--ink)} .cxd .g-log{min-height:0} }
+    @media (max-width:520px){ .cx-win{margin:12px} .cx-msgs{height:340px} .cx-b{max-width:94%} .cx-login{margin:2px 0 0} }
+
+    /* §08 capturas: filmstrip */
     .film{position:relative;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;cursor:grab;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);
       background:repeating-linear-gradient(90deg,var(--paper-2) 0 1px,transparent 1px 64px)}
     .film::-webkit-scrollbar{display:none}
@@ -565,9 +673,9 @@
     .note::before{content:"🔒";font-family:initial}
     @media (max-width:560px){ .shot{width:200px} .strip{padding:36px calc(50% - 100px) 30px;gap:24px} .scrub{grid-template-columns:auto auto 1fr} .scrub output{grid-column:1/-1;text-align:left;order:-1} }
 
-    /* §07 arquitectura por capas */
+    /* §09 arquitectura por capas */
     .arch{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:36px}
-    .layers{display:grid;gap:0}
+    .layers{display:grid;gap:0;align-self:start}
     .layer{position:relative;border:1.5px solid var(--ink);background:var(--paper);padding:20px 22px 22px;box-shadow:6px 6px 0 var(--c);transition:transform .2s ease,box-shadow .2s ease}
     .layer:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--c)}
     .layer .lk{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
@@ -592,7 +700,7 @@
     .tags span{font-family:var(--mono);font-size:.72rem;padding:3px 8px;background:var(--paper-2);border:1px solid var(--line)}
     @media (max-width:900px){ .arch{grid-template-columns:1fr} }
 
-    /* §08 CTA */
+    /* §10 CTA */
     .contact{background:var(--ink);color:var(--paper);border-bottom:0}
     .contact .sidx{color:#9aa5b8}
     .contact .sidx b{color:var(--yellow)}
@@ -620,7 +728,7 @@
     @media (prefers-reduced-motion:reduce){
       .dot-live,.led{animation:none}
       html{scroll-behavior:auto}
-      .bump,.dblog li.new,.g-log .new,.e-row.fresh{animation:none}
+      .bump,.dblog li.new,.g-log .new,.e-row.fresh,.pv-tick.fresh,.pv-inv li.fresh,.cx-dots i{animation:none}
       .switch .knob,.switch .trk,.layer,.btn{transition:none}
     }
   </style>
@@ -636,6 +744,8 @@
         <a href="#offline" data-en="Offline-first">Offline-first</a>
         <a href="#restaurantes" data-en="Restaurants">Restaurantes</a>
         <a href="#tienda" data-en="Store">Tienda</a>
+        <a href="#pos">POS</a>
+        <a href="#mcp">MCP</a>
         <a href="#capturas" data-en="Screenshots">Capturas</a>
         <a href="#arquitectura" data-en="Architecture">Arquitectura</a>
         <span class="appname"><img src="img/logo-samit.png" alt="" width="22" height="22" /><span>SAMIT</span></span>
@@ -919,11 +1029,113 @@
       </div>
     </section>
 
-    <!-- §06 CAPTURAS -->
+    <!-- §06 SERVIDOR POS (demo) -->
+    <section id="pos">
+      <div class="wrap">
+        <div class="shead reveal">
+          <div class="sidx"><b>§06</b> / <span data-en="POS server">servidor POS</span></div>
+          <div>
+            <h2 class="stitle" data-scramble data-en="Store POS server">Servidor POS de la tienda</h2>
+            <p class="ssub" data-en="SAMIT's desktop POS already existed. In October 2026 I started building it a <strong>server for the store</strong>: every till sends it its sales, and it <strong>numbers</strong> them with the store's DIAN resolution, stores them and <strong>uploads them to the ERP</strong>. If the internet goes down, the tills keep invoicing and everything goes up later, in order. Try it: turn the internet off, ring up sales on both tills and turn it back on; or switch off server 1 and watch the backup take over.">El POS de escritorio de SAMIT ya existía. En octubre de 2026 empecé a construirle un <strong>servidor para la tienda</strong>: todas las cajas le mandan sus ventas y él las <strong>numera</strong> con la resolución DIAN de la tienda, las guarda y las <strong>sube al ERP</strong>. Si se cae el internet, las cajas siguen facturando y todo sube después, en orden. Pruébalo: quita el internet, cobra en las dos cajas y vuelve a conectarlo; o apaga el servidor 1 y mira cómo el respaldo toma el mando.</p>
+          </div>
+        </div>
+
+        <div class="reveal" id="pvDemo">
+          <div class="simctl">
+            <button type="button" class="switch" id="pvNet" role="switch" aria-checked="true" aria-describedby="pvHint">
+              <span class="trk" aria-hidden="true"><span class="knob"></span></span>
+              <span class="off" data-en="No internet">Sin internet</span><span class="on" data-en="Internet on">Con internet</span>
+            </button>
+            <button type="button" class="btn btn-line" id="pvS1"></button>
+            <span class="sp"></span>
+            <span class="simhint" id="pvHint"></span>
+            <button type="button" class="btn btn-line" id="pvReset" data-en="Reset">Reiniciar</button>
+          </div>
+          <div class="pvd" id="pvd">
+            <p class="sr-only" data-en="Interactive demo with three panels. Left, two tills with a sample sale and a Charge button; each till shows its last receipt and whether it has reached the ERP. Middle, the store server: two servers (main and backup), the resolution, how many sales are still to upload, and a log of what it does. Right, the ERP with the sales that have arrived. Above, an internet switch and a button to switch server 1 off or on. All data is illustrative.">Demostración interactiva con tres paneles. A la izquierda, dos cajas con una venta de ejemplo y el botón Cobrar; cada caja muestra su último tiquete y si ya llegó al ERP. En el centro, el servidor de la tienda: dos servidores (principal y respaldo), la resolución, cuántas ventas faltan por subir y la bitácora de lo que hace. A la derecha, el ERP con las ventas que ya llegaron. Arriba, un interruptor de internet y un botón para apagar o encender el servidor 1. Todos los datos son ilustrativos.</p>
+            <div class="pv-pane pv-tills">
+              <div class="r-h"><span><b data-en="Tills">Cajas</b> · VB.NET + WPF</span></div>
+              <div class="pv-tl" id="pvTills"></div>
+            </div>
+            <div class="pv-pane s-gate">
+              <div class="r-h"><span><b data-en="Store server">Servidor de la tienda</b> · .NET 8 · SQLite</span></div>
+              <div class="pv-nodes" id="pvNodes" aria-hidden="true"></div>
+              <ol class="g-log" id="pvLog" aria-hidden="true"></ol>
+            </div>
+            <div class="pv-pane pv-erp">
+              <div class="r-h"><span><b>ERP</b> · <span data-en="simulated">simulado</span></span></div>
+              <div class="pv-net" id="pvNetSt" aria-hidden="true"></div>
+              <div class="e-win">
+                <div class="e-title"><span data-en="Sales received from the store">Ventas recibidas de la tienda</span><span class="e-dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+                <div id="pvCloud" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+          <p class="sr-only" id="pvLive" aria-live="polite"></p>
+          <p class="simnote" data-en="↳ Illustrative demo: sample store, products, prices and numbering (DEMO prefix). Here the backup takes over instantly; in a real store it only does so if it hasn't seen the main server for 20 seconds either, or when forced from its panel.">↳ Demo ilustrativa: tienda, productos, precios y numeración de ejemplo (prefijo DEMO). Aquí el respaldo toma el mando al instante; en la tienda real solo lo hace si él tampoco ve al principal durante 20 segundos, o si se fuerza desde su panel.</p>
+        </div>
+
+        <ul class="feats rfeats reveal">
+          <li data-g="b"><div class="top"><span class="num">01</span><span class="grp" data-en="server">servidor</span></div><h3 data-en="The store does the numbering">La tienda numera</h3><p data-en="One DIAN resolution per store, which the panel only displays: nobody picks it by hand. The server assigns the next number and stores the sale in the same transaction; if a till resends the same sale, it gets the same number and none is wasted.">Una sola resolución DIAN por tienda, que el panel solo muestra: no se escoge a mano. El servidor asigna el consecutivo y guarda la venta en la misma transacción; si la caja reenvía la misma venta, recibe el mismo número y no se gasta otro.</p></li>
+          <li data-g="b"><div class="top"><span class="num">02</span><span class="grp" data-en="server">servidor</span></div><h3 data-en="Uploads itself, in order">Sube sola, en orden</h3><p data-en="With internet, each sale goes up right away under the user who rang it up. Without it, it waits in a queue and goes up on its own when the connection returns, in the store's order: shift opening, sales and close.">Con internet, cada venta sube al momento con el usuario de quien la vendió. Sin internet, queda en cola y sube sola al volver, en el orden de la tienda: apertura del turno, ventas y cierre.</p></li>
+          <li data-g="b"><div class="top"><span class="num">03</span><span class="grp" data-en="server">servidor</span></div><h3 data-en="Backup server">Servidor de respaldo</h3><p data-en="Two machines running the same program: one numbers and the other gets a copy of every sale. If the main one goes down, the till asks the backup to take over, and it carries on without repeating numbers. They never both number.">Dos equipos con el mismo programa: uno numera y el otro recibe copia de cada venta. Si el principal se cae, la caja le pide el mando al respaldo, que sigue sin repetir números. Nunca numeran los dos.</p></li>
+          <li data-g="b"><div class="top"><span class="num">04</span><span class="grp" data-en="server">servidor</span></div><h3 data-en="Catalog in the store">Catálogo en la tienda</h3><p data-en="Products, prices, promotions, taxes and stock in a local copy, using the ERP's own pricing rule. When someone saves a change in the ERP, a socket notice makes the server fetch just that; everything is rechecked every hour.">Productos, precios, promociones, impuestos y existencias en una copia local, con la misma regla de precios del ERP. Cuando alguien guarda un cambio en el ERP, un aviso por socket hace que baje solo eso; cada hora se revisa todo.</p></li>
+          <li data-g="d"><div class="top"><span class="num">05</span><span class="grp" data-en="till">caja</span></div><h3 data-en="Offline, end to end">Sin internet, de punta a punta</h3><p data-en="Open a shift, sell and close the till with no internet. To log in offline, the till uses the session it left last time plus a hash of the password computed on the till: the server never sees the password. The first time, each user logs in with internet.">Abrir turno, vender y cerrar caja sin internet. Para entrar sin conexión, la caja usa la sesión que dejó la última vez y un hash de la clave calculado en la caja: el servidor nunca ve la clave. La primera vez, cada usuario entra con internet.</p></li>
+          <li data-g="d"><div class="top"><span class="num">06</span><span class="grp" data-en="till">caja</span></div><h3 data-en="Cashiers don't see the cash">El cajero no ve la plata</h3><p data-en="At close, the cashier doesn't see the opening cash or the totals, so they can't fudge the count; a supervisor reveals them with their password. There are cash withdrawals, and it won't take a payment if the drawer can't cover the change.">En el cierre, el cajero no ve el efectivo inicial ni los totales, para que no pueda cuadrar el conteo a su favor; un supervisor los revela con su clave. Hay retiros de caja, y no deja cobrar si el cajón no alcanza para el cambio.</p></li>
+          <li data-g="d"><div class="top"><span class="num">07</span><span class="grp" data-en="till">caja</span></div><h3 data-en="Returns and reprints">Devoluciones y reimpresión</h3><p data-en="With internet, a sale from the shift can be returned with one of DIAN's credit-note reasons; the refunded cash comes out of the till and is recorded in the shift. The shift's invoices can be reviewed and reprinted as a receipt or full page, with a supervisor's approval.">Con internet, se devuelve una venta del turno con uno de los motivos de nota crédito de la DIAN; el efectivo devuelto sale de la caja y queda en el turno. Las facturas del turno se revisan y se reimprimen en tirilla o carta, con autorización de un supervisor.</p></li>
+          <li data-g="d"><div class="top"><span class="num">08</span><span class="grp" data-en="till">caja</span></div><h3 data-en="Tables, raffles and e-invoicing">Mesas, rifas y factura electrónica</h3><p data-en="The till rings up the table orders the waiter took (§04), prints raffle tickets when a sale reaches the amount of an active raffle, and switches a sale to an electronic invoice with a shortcut, or automatically above the amount the company set.">La caja cobra los pedidos de las mesas que tomó el mesero (§04), imprime boletas de rifa cuando la venta llega al valor de una rifa vigente y pasa la venta a factura electrónica con un atajo, o sola si supera el monto que configuró la empresa.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- §07 CONECTOR MCP (demo) -->
+    <section id="mcp">
+      <div class="wrap">
+        <div class="shead reveal">
+          <div class="sidx"><b>§07</b> / <span data-en="MCP connector">conector MCP</span></div>
+          <div>
+            <h2 class="stitle" data-scramble data-en="MCP connector">Conector MCP</h2>
+            <p class="ssub" data-en="Since November 2026 I've been building the connector that lets a client's <strong>Claude or ChatGPT</strong> query their SAMIT ERP: sales, receivables, accounting, VAT and inventory. It's <strong>read-only</strong> and runs on the client's own assistant plan. It's built in ASP.NET Core (.NET 10) with its own <strong>OAuth 2.1</strong> server: the client logs in with their SAMIT user. For now it's in a test environment. Try it: connect Samit and pick a question to see which tool gets used.">Desde noviembre de 2026 construyo el conector con el que el <strong>Claude o el ChatGPT</strong> de un cliente consulta su ERP SAMIT: ventas, cartera, contabilidad, IVA e inventario. Es <strong>de solo lectura</strong> y usa el plan de asistente del propio cliente. Está hecho en ASP.NET Core (.NET 10) y tiene su propio servidor <strong>OAuth 2.1</strong>: el cliente entra con su usuario de SAMIT. Por ahora está en un ambiente de pruebas. Pruébalo: conecta Samit y escoge una pregunta para ver qué herramienta se usa.</p>
+          </div>
+        </div>
+
+        <div class="cxd reveal" id="cxd">
+          <p class="sr-only" data-en="Interactive demo with two panels. Left, a generic chat with the client's assistant: first you connect Samit with a SAMIT user, then you pick a question; the chat shows which read-only tool is used and the answer. Right, the connector's log with each step: the OAuth login and, for each question, the token check, the tool, the ERP query and the log entry. The company and the figures are made up.">Demostración interactiva con dos paneles. A la izquierda, un chat genérico con el asistente del cliente: primero se conecta Samit con un usuario de SAMIT y luego se escoge una pregunta; el chat muestra qué herramienta de solo lectura se usa y la respuesta. A la derecha, la bitácora del conector con cada paso: el ingreso con OAuth y, en cada pregunta, la validación del token, la herramienta, la consulta al ERP y la anotación en la bitácora. La empresa y las cifras son inventadas.</p>
+          <div class="cx-pane cx-chatp">
+            <div class="r-h"><span><b data-en="Client's assistant">Asistente del cliente</b> · <span data-en="generic chat">chat genérico</span></span><button type="button" class="r-chip" id="cxReset" data-en="↺ Reset">↺ Reiniciar</button></div>
+            <div class="cx-win">
+              <div class="cx-top" id="cxTop"></div>
+              <div class="cx-msgs" id="cxMsgs" tabindex="0" role="region" aria-label="Conversación de ejemplo / Sample conversation"></div>
+              <div class="cx-chips" id="cxChips"></div>
+            </div>
+          </div>
+          <div class="cx-pane s-gate">
+            <div class="r-h"><span><b data-en="Connector">Conector</b> · ASP.NET Core · .NET 10</span></div>
+            <ol class="g-log" id="cxLog" aria-hidden="true"></ol>
+            <p class="g-foot" data-en="Read-only: no tool writes to the ERP. The connector talks to the ERP through its integrations API, as the user who is asking.">Solo lectura: ninguna herramienta escribe en el ERP. El conector habla con el ERP por su API de integraciones, con el usuario de quien pregunta.</p>
+          </div>
+        </div>
+        <p class="sr-only" id="cxLive" aria-live="polite"></p>
+        <p class="simnote" data-en="↳ Illustrative demo, made-up figures: the company, customers, products and amounts are samples, and the chat is generic. The tool names and the connector's steps are the real ones.">↳ Demo ilustrativa, cifras inventadas: la empresa, los clientes, los productos y los valores son de ejemplo, y el chat es genérico. Los nombres de las herramientas y los pasos del conector son los reales.</p>
+
+        <ul class="feats rfeats reveal">
+          <li data-g="b"><div class="top"><span class="num">01</span><span class="grp" data-en="connector">conector</span></div><h3 data-en="Read-only">Solo lectura</h3><p data-en="Every tool is a query, flagged read-only: the connector has no way to create, change or delete anything in the ERP. It talks to it only through its integrations API, like any other integration.">Todas las herramientas son consultas, marcadas de solo lectura: el conector no tiene cómo crear, cambiar ni borrar nada en el ERP. Habla con él solo por su API de integraciones, como cualquier otra integración.</p></li>
+          <li data-g="b"><div class="top"><span class="num">02</span><span class="grp" data-en="connector">conector</span></div><h3 data-en="On the client's plan">Con el plan del cliente</h3><p data-en="The client adds the connector to their own Claude or ChatGPT. Their assistant answers the questions, on their plan; the connector only hands over the data and never calls a language model itself.">El cliente agrega el conector en su propio Claude o ChatGPT. Las preguntas las responde su asistente, con su plan; el conector solo entrega los datos y no llama a ningún modelo de lenguaje.</p></li>
+          <li data-g="b"><div class="top"><span class="num">03</span><span class="grp" data-en="connector">conector</span></div><h3 data-en="Its own OAuth 2.1 server">Servidor OAuth 2.1 propio</h3><p data-en="The assistant registers itself, login uses a one-time code with PKCE (S256), and it only redirects to allowed addresses. SAMIT checks the identity; the connector issues its own tokens, and the refresh token changes on every use.">El asistente se registra solo, el ingreso usa un código de un solo uso con PKCE (S256) y solo se devuelve a direcciones permitidas. La identidad la valida SAMIT; el conector entrega sus propios tokens, y el de refresco cambia en cada uso.</p></li>
+          <li data-g="b"><div class="top"><span class="num">04</span><span class="grp" data-en="connector">conector</span></div><h3 data-en="Companies enabled by SAMIT">Empresas que activa SAMIT</h3><p data-en="The client logs in with their SAMIT user and gets every company of theirs that SAMIT enabled for the connector; if SAMIT disables one, it stops answering for it. Every response says which company it's from, so the assistant doesn't mix figures.">El cliente entra con su usuario de SAMIT y quedan todas sus empresas que SAMIT activó para el conector; si SAMIT desactiva una, deja de responder por ella. Cada respuesta dice de qué empresa es, para que el asistente no mezcle cifras.</p></li>
+          <li data-g="b"><div class="top"><span class="num">05</span><span class="grp" data-en="connector">conector</span></div><h3 data-en="Nothing sensitive in plain text">Nada sensible en claro</h3><p data-en="Only the hash (SHA-256) of tokens and codes is stored. The SAMIT password is kept encrypted, with keys protected to that machine, because it's needed to request the token for another year.">De los tokens y los códigos solo se guarda el hash (SHA-256). La clave de SAMIT queda cifrada, con llaves protegidas para ese equipo, porque hace falta para pedir el token de otro año.</p></li>
+          <li data-g="b"><div class="top"><span class="num">06</span><span class="grp" data-en="connector">conector</span></div><h3 data-en="Limits and a log">Frenos y bitácora</h3><p data-en="At most 10 login attempts per minute per IP address and 120 queries per minute per session. Every query is logged: tool, user, company, whether it worked and how long it took.">Máximo 10 intentos de ingreso por minuto por dirección IP y 120 consultas por minuto por sesión. Cada consulta queda anotada: herramienta, usuario, empresa, si salió bien y cuánto tardó.</p></li>
+          <li data-g="t"><div class="top"><span class="num">07</span><span class="grp" data-en="tools">herramientas</span></div><h3 data-en="Sales, receivables and stock">Ventas, cartera e inventario</h3><p data-en="Sales by day or month, by product, customer or salesperson, and the summary by VAT and payment method. Receivables or payables with aging. Product search, stock per warehouse and inventory turnover with the idle money at cost.">Ventas por día o mes, por producto, cliente o vendedor, y el resumen por IVA y forma de pago. Cartera por cobrar o por pagar con edades de vencimiento. Búsqueda de productos, existencias por bodega y rotación del inventario con la plata parada al costo.</p></li>
+          <li data-g="t"><div class="top"><span class="num">08</span><span class="grp" data-en="tools">herramientas</span></div><h3 data-en="Accounting and VAT">Contabilidad e IVA</h3><p data-en="Balance sheet, income statement, trial balance (also by third party), month-by-month balances and the VAT accounts summary to review the two- or four-month period.">Balance general, estado de resultados, balance de prueba (también por tercero), saldos mes a mes y el resumen de las cuentas de IVA para revisar el bimestre o el cuatrimestre.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- §08 CAPTURAS -->
     <section id="capturas">
       <div class="wrap">
         <div class="shead reveal">
-          <div class="sidx"><b>§06</b> / <span data-en="screenshots">capturas</span></div>
+          <div class="sidx"><b>§08</b> / <span data-en="screenshots">capturas</span></div>
           <div>
             <h2 class="stitle" data-scramble data-en="How the app looks">Así se ve la app</h2>
             <p class="ssub" data-en="Real screenshots of the field sales app in use. Drag, use the arrows or the slider.">Capturas reales de la aplicación de fuerza de ventas en uso. Arrastra, usa las flechas o el deslizador.</p>
@@ -954,11 +1166,11 @@
       </div>
     </section>
 
-    <!-- §07 ARQUITECTURA -->
+    <!-- §09 ARQUITECTURA -->
     <section id="arquitectura">
       <div class="wrap">
         <div class="shead reveal">
-          <div class="sidx"><b>§07</b> / <span data-en="architecture">arquitectura</span></div>
+          <div class="sidx"><b>§09</b> / <span data-en="architecture">arquitectura</span></div>
           <div>
             <h2 class="stitle" data-scramble data-en="How it's built">Cómo está hecho</h2>
             <p class="ssub" data-en="In plain words, no extra jargon. Layer by layer, from the phone to the database.">En palabras sencillas, sin tecnicismos de más. Capa por capa, del celular a la base de datos.</p>
@@ -1010,6 +1222,16 @@
               <p data-en="A service in ASP.NET Core (.NET 10, Minimal APIs) between the public store and the ERP: an encrypted token per store, per-IP limits and server-side checks. Deployed on IIS with its own installer.">Servicio en ASP.NET Core (.NET 10, Minimal APIs) entre la tienda pública y el ERP: token cifrado por tienda, límites por IP y validaciones en el servidor. Se publica en IIS con un instalador propio.</p>
             </div>
             <div class="card">
+              <div class="lk" data-en="store · POS">tienda · POS</div>
+              <h3 data-en="POS server">Servidor POS</h3>
+              <p data-en="A Windows service in .NET 8 (ASP.NET Core) with SQLite and a web panel with no external libraries, so it opens without internet. The tills are VB.NET + WPF (.NET Framework 4.8). Installers for the server and the tills, which update themselves with SAMIT's updater, and end-to-end tests against a fake ERP.">Servicio de Windows en .NET 8 (ASP.NET Core) con SQLite y un panel web sin librerías externas, que abre sin internet. Las cajas son VB.NET + WPF (.NET Framework 4.8). Instaladores para el servidor y las cajas, que se actualizan solas con el actualizador de SAMIT, y pruebas de punta a punta contra un ERP falso.</p>
+            </div>
+            <div class="card">
+              <div class="lk" data-en="assistant · read-only">asistente · solo lectura</div>
+              <h3 data-en="MCP connector">Conector MCP</h3>
+              <p data-en="ASP.NET Core (.NET 10) with the MCP SDK for .NET, its own OAuth 2.1 server and SQL Server for sessions and the query log; its tables create and upgrade themselves on startup. It queries the ERP only through its integrations API. Deployed on IIS.">ASP.NET Core (.NET 10) con el SDK de MCP para .NET, servidor OAuth 2.1 propio y SQL Server para sesiones y bitácora; sus tablas se crean y se actualizan solas al arrancar. Consulta el ERP solo por su API de integraciones. Se publica en IIS.</p>
+            </div>
+            <div class="card">
               <div class="lk" data-en="before MAUI">antes de MAUI</div>
               <h3 data-en="Earlier mobile apps">Apps móviles previas</h3>
               <p data-en="In Xamarin and React Native, for clients and field operations.">En Xamarin y React Native, para clientes y operaciones en campo.</p>
@@ -1022,15 +1244,16 @@
           <span>LiteDB</span><span>MVVM</span><span>Offline-first</span><span>Multi-tenant</span>
           <span>Bluetooth ESC/POS</span><span>Sentry</span><span>WinForms</span><span>WPF</span><span>Xamarin</span><span>React Native</span>
           <span>ASP.NET Core</span><span>.NET 10</span><span>PWA</span><span>Cloudflare</span>
+          <span>.NET 8</span><span>SQLite</span><span>Inno Setup</span><span>MCP</span><span>OAuth 2.1</span>
         </div>
       </div>
     </section>
 
-    <!-- §08 CTA -->
+    <!-- §10 CTA -->
     <section id="contacto" class="contact">
       <div class="wrap">
         <div class="shead reveal" style="margin-bottom:18px">
-          <div class="sidx"><b>§08</b> / <span data-en="contact">contacto</span></div>
+          <div class="sidx"><b>§10</b> / <span data-en="contact">contacto</span></div>
           <div></div>
         </div>
         <h2 class="big reveal" data-en="Have a project like this <em>in mind</em>?">¿Tienes un proyecto así <em>en mente</em>?</h2>
@@ -2265,7 +2488,439 @@
     })();
 
     // ============================================================
-    // §06 — Filmstrip de capturas: arrastrar, flechas, deslizador
+    // §06 — Servidor POS de la tienda: cajas → servidor (numera, guarda,
+    // copia al respaldo) → ERP. Todo es de ejemplo. Sin internet la tienda
+    // sigue numerando; al volver, sube en orden (se pausa fuera de pantalla).
+    // ============================================================
+    (function(){
+      var $ = function(id){ return document.getElementById(id); };
+      var box = $('pvd'); if(!box) return;
+      var tillsEl = $('pvTills'), nodesEl = $('pvNodes'), logEl = $('pvLog'), cloudEl = $('pvCloud'), netEl = $('pvNetSt');
+      var netSw = $('pvNet'), s1Btn = $('pvS1'), hint = $('pvHint'), live = $('pvLive');
+      var PRODS = [
+        [['Café molido 500 g', 'Ground coffee 500 g'], 18900], [['Arroz 5 kg', 'Rice 5 kg'], 21500],
+        [['Panela 1 kg', 'Panela 1 kg'], 5800],                [['Huevos x 30', 'Eggs x 30'], 19800],
+        [['Leche 1 L', 'Milk 1 L'], 4300],                     [['Pan tajado', 'Sliced bread'], 7400],
+        [['Gaseosa 1,5 L', 'Soda 1.5 L'], 6200],               [['Jabón de barra', 'Bar soap'], 3900]
+      ];
+      var PFX = 'DEMO', RES_FROM = 1001, RES_TO = 5000;
+      var S, gen = 0, touched = false;
+
+      function L(a){ return isEN() ? a[1] : a[0]; }
+      function two(n){ return (n < 10 ? '0' : '') + n; }
+      function hm(d){ return two(d.getHours()) + ':' + two(d.getMinutes()); }
+      function say(m){ live.textContent = m; }
+      function num(n){ return PFX + ' ' + n; }
+      function sName(i){ return T('Servidor ', 'Server ') + (i + 1); }
+      function up(i){ return i === 0 ? S.s1 : true; }   // en esta demo solo se apaga el servidor 1
+      function pending(){ return S.docs.filter(function(d){ return !d.up; }); }
+      // venta de ejemplo: 2 o 3 productos, repetible según la semilla
+      function sale(seed){
+        var k = 2 + (seed % 2), out = [], used = {};
+        for(var i = 0; i < k; i++){
+          var p = (seed * 3 + i * 5) % PRODS.length; while(used[p]) p = (p + 1) % PRODS.length; used[p] = 1;
+          out.push({p:p, q:(seed + i) % 3 === 0 ? 2 : 1});
+        }
+        return out;
+      }
+      function total(lines){ return lines.reduce(function(a, l){ return a + PRODS[l.p][1] * l.q; }, 0); }
+      function log(c, es, en){
+        var f = typeof es === 'function' ? es : function(){ return T(es, en); };
+        S.log.push({c:c, f:f, fresh:true});
+        while(S.log.length > 10) S.log.shift();
+      }
+
+      function init(){
+        gen++;
+        S = {online:true, s1:true, active:0, next:1043, seed:3, busy:false, pumping:false, log:[], docs:[], tills:[]};
+        S.docs.push({n:1041, till:0, tot:46100, up:true, at:new Date(Date.now() - 7 * 60000)});
+        S.docs.push({n:1042, till:1, tot:27700, up:true, at:new Date(Date.now() - 3 * 60000)});
+        S.tills = [{lines:sale(1), last:S.docs[0]}, {lines:sale(2), last:S.docs[1]}];
+        log('mu', '● servidor 1 al mando · servidor 2 en espera', '● server 1 in charge · server 2 on standby');
+        log('ok', '✓ resolución al día con el ERP (solo lectura)', '✓ resolution in sync with the ERP (read-only)');
+      }
+
+      function renderTills(){
+        var a = document.activeElement, keep = (a && tillsEl.contains(a)) ? a.dataset.i : null;
+        tillsEl.innerHTML = S.tills.map(function(t, i){
+          var tot = total(t.lines), d = t.last;
+          return '<div class="pv-till">' +
+            '<div class="pv-th"><b>' + T('Caja ', 'Till ') + (i + 1) + '</b><span>→ ' + sName(S.active) + ' · ' +
+              (S.online ? T('internet ✓', 'internet ✓') : '<span class="x">' + T('sin internet', 'no internet') + '</span>') + '</span></div>' +
+            '<ul class="pv-sale">' + t.lines.map(function(l){
+              return '<li><span>' + l.q + ' × ' + L(PRODS[l.p][0]) + '</span><span>' + money(PRODS[l.p][1] * l.q) + '</span></li>';
+            }).join('') + '</ul>' +
+            '<div class="pv-tot"><span>Total</span><span>' + money(tot) + '</span></div>' +
+            '<button type="button" class="pv-pay" data-act="pay" data-i="' + i + '" aria-disabled="' + S.busy + '">' + T('Cobrar ', 'Charge ') + money(tot) + '</button>' +
+            (d ? '<div class="pv-tick' + (d.freshTill && !REDUCE ? ' fresh' : '') + '"><span>' + T('Último tiquete ', 'Last receipt ') + '<b>' + num(d.n) + '</b> · ' + money(d.tot) + '</span>' +
+              '<span class="pv-chip' + (d.up ? ' ok' : '') + '">' + (d.up ? T('✓ en el ERP', '✓ in the ERP') : T('en la tienda · por subir', 'in store · to upload')) + '</span></div>' : '') +
+            '</div>';
+        }).join('');
+        S.tills.forEach(function(t){ if(t.last) t.last.freshTill = false; });
+        if(keep !== null && keep !== undefined){ var b = tillsEl.querySelector('[data-i="' + keep + '"]'); if(b) b.focus({preventScroll:true}); }
+      }
+      function renderSrv(){
+        nodesEl.innerHTML = [0, 1].map(function(i){
+          var down = !up(i), act = S.active === i;
+          var role = down ? T('apagado', 'off') : act ? T('activo', 'active') : T('en espera', 'standby');
+          var what = down ? (act ? T('las cajas lo notarán en la próxima venta', 'tills will notice on the next sale') : T('no recibe copias', 'not getting copies'))
+                          : act ? T('numera, guarda y sube', 'numbers, stores and uploads') : T('recibe copia de cada venta', 'gets a copy of every sale');
+          return '<div class="pv-node' + (down ? ' down' : '') + '"><span><b>' + sName(i) + '</b> · ' + (i === 0 ? T('principal', 'main') : T('respaldo', 'backup')) +
+            '<small>' + what + '</small></span><span class="pv-role' + (down ? ' down' : act ? ' on' : '') + '">' + role + '</span></div>';
+        }).join('') +
+          '<div class="pv-meta"><span>' + T('Resolución DIAN ', 'DIAN resolution ') + '<b>' + PFX + ' ' + RES_FROM + '–' + RES_TO + '</b> · ' + T('siguiente ', 'next ') + '<b>' + S.next + '</b></span>' +
+          '<span class="q">' + T('Por subir: ', 'To upload: ') + '<b>' + pending().length + '</b></span></div>';
+        logEl.innerHTML = S.log.map(function(l){ return '<li class="' + l.c + (l.fresh && !REDUCE ? ' new' : '') + '">' + l.f() + '</li>'; }).join('');
+        S.log.forEach(function(l){ l.fresh = false; });
+      }
+      function renderCloud(){
+        netEl.className = 'pv-net' + (S.online ? '' : ' off');
+        netEl.textContent = S.online ? T('● conectado con la tienda', '● connected to the store')
+                                     : T('✕ la tienda no tiene internet · lo que falta llega solo', '✕ the store has no internet · the rest will arrive on its own');
+        var ups = S.docs.filter(function(d){ return d.up; }).sort(function(a, b){ return b.n - a.n; });
+        cloudEl.innerHTML = '<ul class="pv-inv">' + ups.slice(0, 5).map(function(d){
+          return '<li class="' + (d.freshCloud && !REDUCE ? 'fresh' : '') + '"><span class="n">' + num(d.n) + '</span><span>' + T('Caja ', 'Till ') + (d.till + 1) +
+            '<small>' + T('vendida a las ', 'sold at ') + hm(d.at) + '</small></span><span class="v">' + money(d.tot) + '</span></li>';
+        }).join('') + '</ul><p class="pv-cnt"><b>' + ups.length + '</b> ' + T('ventas en el ERP', 'sales in the ERP') +
+          (ups.length > 5 ? ' · ' + T('se ven las últimas 5', 'showing the last 5') : '') + '</p>';
+        ups.forEach(function(d){ d.freshCloud = false; });
+      }
+      function renderCtl(){
+        netSw.setAttribute('aria-checked', String(S.online));
+        s1Btn.textContent = S.s1 ? T('⏻ Apagar servidor 1', '⏻ Switch off server 1') : T('⏻ Encender servidor 1', '⏻ Switch on server 1');
+        s1Btn.setAttribute('aria-disabled', String(S.busy));
+        var p = pending().length;
+        hint.textContent = S.busy ? T('↳ cobrando…', '↳ charging…')
+          : (!S.s1 && S.active === 0) ? T('↳ cobra en una caja: el respaldo toma el mando', '↳ charge on a till: the backup takes over')
+          : !S.online ? (p ? T('↳ vuelve a conectar el internet para subir ' + p, '↳ turn the internet back on to upload ' + p) : T('↳ cobra sin internet', '↳ charge with no internet'))
+          : p ? T('↳ subiendo en orden…', '↳ uploading in order…') : T('↳ cobra en una caja o quita el internet', '↳ charge on a till or turn the internet off');
+      }
+      function render(){ renderTills(); renderSrv(); renderCloud(); renderCtl(); }
+
+      function seq(steps, done){
+        var i = 0, g = gen;
+        (function step(){
+          if(g !== gen) return;
+          if(i >= steps.length){ done(); return; }
+          var s = steps[i++];
+          if(typeof s === 'function') s(); else log(s[0], s[1], s[2]);
+          render();
+          if(REDUCE) step(); else setTimeout(step, 300);
+        })();
+      }
+
+      function charge(i){
+        if(S.busy) return;
+        touched = true; S.busy = true;
+        var t = S.tills[i], tot = total(t.lines), op = Math.random().toString(16).slice(2, 6), doc, steps = [];
+        steps.push(function(){ log('in', function(){ return T('› Caja ' + (i + 1) + ' → venta de ' + money(tot) + ' · operación ' + op, '› Till ' + (i + 1) + ' → sale of ' + money(tot) + ' · operation ' + op); }); });
+        if(S.active === 0 && !S.s1){
+          steps.push(['er', '✕ el servidor 1 no responde', '✕ server 1 is not answering']);
+          steps.push(['in', '› la caja prueba el servidor 2 y le pide el mando', '› the till tries server 2 and asks it to take over']);
+          steps.push(function(){
+            var n0 = S.next; S.active = 1;
+            log('ok', function(){ return T('✓ el servidor 2 toma el mando y sigue en ' + num(n0) + ': no repite números', '✓ server 2 takes over and carries on at ' + num(n0) + ': no repeated numbers'); });
+            say(T('El servidor 2 tomó el mando.', 'Server 2 took over.'));
+          });
+        }
+        steps.push(function(){
+          doc = {n:S.next++, till:i, tot:tot, up:false, at:new Date()};
+          S.docs.push(doc);
+          var n = doc.n;
+          log('ok', function(){ return T('✓ ' + num(n) + ' numerada y guardada en la misma transacción', '✓ ' + num(n) + ' numbered and stored in the same transaction'); });
+        });
+        steps.push(function(){
+          var sb = 1 - S.active, n = doc.n;
+          if(up(sb)) log('mu', function(){ return T('↳ copia en el servidor ' + (sb + 1) + ', en espera', '↳ copy on server ' + (sb + 1) + ', on standby'); });
+          else log('er', '↳ sin respaldo: la copia va cuando vuelva', '↳ no backup: the copy goes when it returns');
+          t.last = doc; doc.freshTill = true; t.lines = sale(++S.seed);
+          say(T('Caja ' + (i + 1) + ': tiquete ' + num(n) + ' impreso.', 'Till ' + (i + 1) + ': receipt ' + num(n) + ' printed.'));
+        });
+        steps.push(function(){
+          var n = doc.n, before = pending().length - 1;
+          if(S.online && before === 0){
+            doc.up = true; doc.freshCloud = true; doc.freshTill = true;
+            log('ok', function(){ return T('↑ ' + num(n) + ' subida al ERP', '↑ ' + num(n) + ' uploaded to the ERP'); });
+          } else if(S.online){
+            log('k', function(){ return T('⏸ ' + num(n) + ' en cola, detrás de las anteriores', '⏸ ' + num(n) + ' queued behind the earlier ones'); });
+          } else {
+            var p = before + 1;
+            log('k', function(){ return T('⏸ sin internet: ' + num(n) + ' queda en cola (' + p + ' por subir)', '⏸ no internet: ' + num(n) + ' waits in the queue (' + p + ' to upload)'); });
+          }
+        });
+        seq(steps, function(){ S.busy = false; render(); if(S.online) pump(); });
+      }
+
+      function onScreen(){ var r = box.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }
+      // sube la cola en orden; se detiene sin internet, con un cobro en curso o sin servidor activo
+      function pump(){
+        if(S.pumping) return;
+        S.pumping = true; var g = gen;
+        (function next(){
+          if(g !== gen) return;
+          var p = pending();
+          if(!S.online || !p.length || S.busy || !up(S.active)){ S.pumping = false; render(); return; }
+          if(document.hidden || !onScreen()){ setTimeout(next, 600); return; }
+          var d = p[0], n = d.n;
+          d.up = true; d.freshCloud = true;
+          if(S.tills[d.till].last === d) d.freshTill = true;
+          log('ok', function(){ return T('↑ ' + num(n) + ' subida al ERP', '↑ ' + num(n) + ' uploaded to the ERP'); });
+          render();
+          if(!pending().length) say(T('Todo subió al ERP, en orden.', 'Everything reached the ERP, in order.'));
+          setTimeout(next, REDUCE ? 0 : 450);
+        })();
+      }
+
+      tillsEl.addEventListener('click', function(e){
+        var b = e.target.closest('[data-act="pay"]'); if(!b || S.busy) return;
+        charge(+b.dataset.i);
+      });
+      netSw.addEventListener('click', function(){
+        touched = true; S.online = !S.online;
+        if(S.online){
+          var p = pending().length;
+          if(p) log('in', function(){ return T('● volvió el internet: sube ' + p + ' en orden', '● internet is back: uploading ' + p + ' in order'); });
+          else log('in', '● volvió el internet', '● internet is back');
+          say(p ? T('Volvió el internet: sube lo pendiente, en orden.', 'Internet is back: the pending sales go up, in order.') : T('Volvió el internet.', 'Internet is back.'));
+          render(); pump();
+        } else {
+          log('er', '✕ sin internet: la tienda sigue facturando', '✕ no internet: the store keeps invoicing');
+          say(T('Sin internet: las cajas siguen facturando con el servidor de la tienda.', 'No internet: the tills keep invoicing through the store server.'));
+          render();
+        }
+      });
+      s1Btn.addEventListener('click', function(){
+        if(S.busy) return;
+        touched = true; S.s1 = !S.s1;
+        if(!S.s1){
+          log('er', '⏻ servidor 1 apagado', '⏻ server 1 switched off');
+          say(S.active === 0 ? T('Servidor 1 apagado: en la próxima venta, la caja le pide el mando al respaldo.', 'Server 1 is off: on the next sale, the till asks the backup to take over.')
+                             : T('Servidor 1 apagado: las ventas siguen, sin copia de respaldo.', 'Server 1 is off: sales go on, without a backup copy.'));
+        } else {
+          log('ok', '⏻ servidor 1 encendido', '⏻ server 1 switched on');
+          if(S.active === 1){
+            log('mu', '↳ ve al servidor 2 al mando: entra en espera y recibe lo que se numeró mientras tanto', '↳ sees server 2 in charge: goes on standby and receives what was numbered meanwhile');
+            say(T('Servidor 1 encendido: queda en espera y se pone al día.', 'Server 1 is on: it goes on standby and catches up.'));
+          } else {
+            log('mu', '↳ sigue al mando: ninguna caja alcanzó a notarlo', '↳ still in charge: no till noticed');
+            say(T('Servidor 1 encendido: sigue al mando.', 'Server 1 is on: still in charge.'));
+          }
+        }
+        render(); if(S.online) pump();
+      });
+      $('pvReset').addEventListener('click', function(){ touched = true; init(); render(); say(T('Demo reiniciada.', 'Demo reset.')); });
+
+      init(); render();
+      langHooks.push(render);
+
+      // al verla por primera vez, la caja 1 cobra una venta sola
+      if('IntersectionObserver' in window && !REDUCE){
+        var io = new IntersectionObserver(function(en){
+          if(!en[0].isIntersecting) return; io.disconnect();
+          setTimeout(function(){ if(!touched && !S.busy) charge(0); }, 1400);
+        }, {threshold:.35});
+        io.observe(box);
+      }
+    })();
+
+    // ============================================================
+    // §07 — Conector MCP: el asistente del cliente consulta el ERP, solo lectura.
+    // El chat es genérico; las herramientas y los pasos del conector son los
+    // reales y las cifras son inventadas. Todo avanza con clics.
+    // ============================================================
+    (function(){
+      var $ = function(id){ return document.getElementById(id); };
+      var box = $('cxd'); if(!box) return;
+      var msgsEl = $('cxMsgs'), chipsEl = $('cxChips'), topEl = $('cxTop'), logEl = $('cxLog'), live = $('cxLive');
+      var CO = ['Empresa de ejemplo S.A.S.', 'Sample Company S.A.S.'];
+      var RO = ['solo lectura', 'read-only'];
+      var Q = [
+        {id:'ventas', q:['¿Cómo nos fue en ventas en noviembre comparado con octubre?', 'How did November sales compare with October?'],
+         tool:'ventas_por_periodo', args:['por mes · oct – nov 2026', 'by month · Oct – Nov 2026'], rows:['2 periodos', '2 periods'],
+         a:function(){ return T('Noviembre cerró en <b>' + money(48320000) + '</b> y octubre en <b>' + money(44150000) + '</b>: las ventas subieron <b>9,4 %</b>, ya descontadas las devoluciones.',
+                               'November closed at <b>' + money(48320000) + '</b> and October at <b>' + money(44150000) + '</b>: sales rose <b>9.4%</b>, net of returns.'); }},
+        {id:'cartera', q:['¿Cuánto nos deben los clientes y quién debe más?', 'How much do customers owe us, and who owes the most?'],
+         tool:'cartera', args:['por cobrar · a hoy', 'receivables · as of today'], rows:['total, edades y mayores saldos', 'total, aging and largest balances'],
+         a:function(){ return T('Te deben <b>' + money(18640000) + '</b>; de eso están vencidos <b>' + money(5210000) + '</b>. Los que más deben: Cliente A (<b>' + money(4300000) + '</b>), Cliente B (<b>' + money(2950000) + '</b>) y Cliente C (<b>' + money(2100000) + '</b>).',
+                               'You are owed <b>' + money(18640000) + '</b>; <b>' + money(5210000) + '</b> of it is overdue. Largest balances: Customer A (<b>' + money(4300000) + '</b>), Customer B (<b>' + money(2950000) + '</b>) and Customer C (<b>' + money(2100000) + '</b>).'); }},
+        {id:'utilidad', q:['¿Cuál es la utilidad de enero a noviembre?', 'What is the profit from January to November?'],
+         tool:'estado_resultados', args:['ene – nov 2026', 'Jan – Nov 2026'], rows:['ingresos, costos y gastos por cuenta', 'revenue, costs and expenses by account'],
+         a:function(){ return T('De enero a noviembre: ingresos <b>' + money(512400000) + '</b>, costos <b>' + money(331800000) + '</b> y gastos <b>' + money(121600000) + '</b>. La utilidad es <b>' + money(59000000) + '</b>, el 11,5 % de los ingresos.',
+                               'January to November: revenue <b>' + money(512400000) + '</b>, costs <b>' + money(331800000) + '</b> and expenses <b>' + money(121600000) + '</b>. Profit is <b>' + money(59000000) + '</b>, 11.5% of revenue.'); }},
+        {id:'iva', q:['¿Cómo quedó el IVA de septiembre y octubre?', 'How did VAT for September and October turn out?'],
+         tool:'resumen_iva', args:['1 sep – 31 oct 2026', 'Sep 1 – Oct 31, 2026'], rows:['débitos, créditos y bases por cuenta', 'debits, credits and bases by account'],
+         a:function(){ return T('En septiembre y octubre, el IVA generado fue <b>' + money(9180000) + '</b> y el descontable <b>' + money(5640000) + '</b>: la diferencia es <b>' + money(3540000) + '</b>. Antes de declarar, revísalo con tu contador.',
+                               'In September and October, VAT charged was <b>' + money(9180000) + '</b> and deductible VAT <b>' + money(5640000) + '</b>: the difference is <b>' + money(3540000) + '</b>. Check it with your accountant before filing.'); }},
+        {id:'rotacion', q:['¿Qué productos tengo quietos?', 'Which products are not moving?'],
+         tool:'rotacion_productos', args:['ene – nov 2026', 'Jan – Nov 2026'], rows:['rotan más, rotan menos y sin ventas', 'fastest, slowest and unsold'],
+         a:function(){ return T('Con existencia y sin ventas en el año: Producto X, Producto Y y Producto Z. Lo que está quieto vale <b>' + money(7860000) + '</b> al costo. El que más rota es Producto A.',
+                               'In stock with no sales this year: Product X, Product Y and Product Z. What is sitting idle is worth <b>' + money(7860000) + '</b> at cost. The fastest mover is Product A.'); }},
+        {id:'anular', q:['Anula la factura DEMO 1043', 'Void invoice DEMO 1043'], tool:null,
+         a:function(){ return T('No puedo hacerlo: el conector de Samit es de solo lectura y no tiene herramientas para anular, crear ni cambiar documentos. Eso se hace en el ERP. Sí puedo consultarte ventas, cartera o contabilidad.',
+                               'I can\'t do that: the Samit connector is read-only and has no tools to void, create or change documents. That is done in the ERP. I can look up sales, receivables or accounting for you.'); }}
+      ];
+      var S, gen = 0;
+
+      function L(a){ return isEN() ? a[1] : a[0]; }
+      function say(m){ live.textContent = m; }
+      function strip(h){ var d = document.createElement('div'); d.innerHTML = h; return d.textContent; }
+      function findQ(id){ for(var i = 0; i < Q.length; i++) if(Q[i].id === id) return Q[i]; return null; }
+      function log(c, es, en){
+        var f = typeof es === 'function' ? es : function(){ return T(es, en); };
+        S.log.push({c:c, f:f, fresh:true});
+        while(S.log.length > 11) S.log.shift();
+      }
+      function msg(m){ S.msgs.push(m); while(S.msgs.length > 16) S.msgs.shift(); }
+      function noDots(){ S.msgs = S.msgs.filter(function(m){ return m.k !== 'dots'; }); }
+
+      function init(){
+        gen++;
+        S = {conn:false, busy:false, step:null, msgs:[], log:[]};
+        msg({k:'a', f:function(){
+          return T('Hola. Para responder con los datos de tu empresa necesito el conector de Samit.', 'Hi. To answer with your company\'s data I need the Samit connector.') +
+            '<br><button type="button" class="btn btn-sig" data-act="connect"' + (S.conn || S.busy || S.step ? ' disabled' : '') + '>' + T('Conectar Samit', 'Connect Samit') + '</button>';
+        }});
+        log('mu', '● esperando al asistente', '● waiting for the assistant');
+      }
+
+      function loginCard(){
+        return '<div class="cx-login"><div class="cx-lh"><span>' + T('Samit · ingreso del conector', 'Samit · connector login') + '</span><span aria-hidden="true">🔒</span></div>' +
+          '<div class="cx-lb"><p>' + T('Entra con tu usuario de SAMIT.', 'Log in with your SAMIT user.') + '</p>' +
+          '<div class="cx-f">' + T('Usuario', 'User') + '<span>demo</span></div>' +
+          '<div class="cx-f">' + T('Clave', 'Password') + '<span aria-label="' + T('clave oculta', 'hidden password') + '">••••••••</span></div>' +
+          '<button type="button" class="s-btn" data-act="login"' + (S.busy ? ' disabled' : '') + '>' + T('Entrar', 'Log in') + '</button>' +
+          '<small>' + T('Esta página es del conector, no del asistente: el asistente nunca ve la clave.', 'This page belongs to the connector, not the assistant: the assistant never sees the password.') + '</small></div></div>';
+      }
+      function renderMsgs(){
+        var a = document.activeElement, keep = (a && msgsEl.contains(a) && a.dataset) ? a.dataset.act : null;
+        msgsEl.innerHTML = S.msgs.map(function(m){
+          if(m.k === 'u') return '<div class="cx-b u">' + m.f() + '</div>';
+          if(m.k === 'a') return '<div class="cx-b a">' + m.f() + '</div>';
+          if(m.k === 'tool') return '<div class="cx-tool' + (m.no ? ' no' : '') + '">' + m.f() + '</div>';
+          if(m.k === 'sys') return '<div class="cx-sys">' + m.f() + '</div>';
+          if(m.k === 'dots') return '<div class="cx-dots" aria-hidden="true"><i></i><i></i><i></i></div>';
+          if(m.k === 'login') return loginCard();
+          return '';
+        }).join('');
+        msgsEl.scrollTop = msgsEl.scrollHeight;
+        if(keep){ var b = msgsEl.querySelector('[data-act="' + keep + '"]'); if(b && !b.disabled) b.focus({preventScroll:true}); }
+      }
+      function renderChips(){
+        var a = document.activeElement, keep = (a && chipsEl.contains(a)) ? a.dataset.q : null;
+        chipsEl.innerHTML = (S.conn ? '' : '<p>' + T('↳ conecta Samit para preguntar', '↳ connect Samit to ask') + '</p>') +
+          Q.map(function(q){ return '<button type="button" class="r-chip" data-q="' + q.id + '"' + (!S.conn || S.busy ? ' disabled' : '') + '>' + L(q.q) + '</button>'; }).join('');
+        if(keep){ var b = chipsEl.querySelector('[data-q="' + keep + '"]'); if(b && !b.disabled) b.focus({preventScroll:true}); }
+      }
+      function renderTop(){
+        topEl.className = 'cx-top' + (S.conn ? ' on' : '');
+        topEl.innerHTML = '<i aria-hidden="true"></i><span>' + (S.conn ? T('Conector Samit · conectado · ', 'Samit connector · connected · ') + L(CO)
+                                                                          : T('Conector Samit · sin conectar', 'Samit connector · not connected')) + '</span>';
+      }
+      function renderLog(){
+        logEl.innerHTML = S.log.map(function(l){ return '<li class="' + l.c + (l.fresh && !REDUCE ? ' new' : '') + '">' + l.f() + '</li>'; }).join('');
+        S.log.forEach(function(l){ l.fresh = false; });
+      }
+      function render(){ renderTop(); renderMsgs(); renderChips(); renderLog(); }
+
+      function seq(steps, done){
+        var i = 0, g = gen;
+        (function step(){
+          if(g !== gen) return;
+          if(i >= steps.length){ done(); return; }
+          var s = steps[i++];
+          if(typeof s === 'function') s(); else log(s[0], s[1], s[2]);
+          render();
+          if(REDUCE) step(); else setTimeout(step, 340);
+        })();
+      }
+      // devuelve el foco solo si se perdió (el botón pulsado se redibujó deshabilitado)
+      function refocus(sel){
+        var a = document.activeElement;
+        if(a && a !== document.body) return;
+        var b = box.querySelector(sel); if(b) b.focus({preventScroll:true});
+      }
+
+      function connect(){
+        if(S.conn || S.busy || S.step) return;
+        S.busy = true; S.step = 'reg';
+        seq([
+          ['er', '› el asistente llama sin token → 401', '› the assistant calls with no token → 401'],
+          ['in', '› se registra solo (registro dinámico de clientes)', '› it registers itself (dynamic client registration)'],
+          ['mu', '→ abre la página de ingreso del conector', '→ opens the connector\'s login page']
+        ], function(){
+          S.busy = false; msg({k:'login'}); render();
+          refocus('[data-act="login"]');
+          say(T('Se abrió la página de ingreso del conector.', 'The connector login page opened.'));
+        });
+      }
+      function login(){
+        if(S.busy || S.conn) return;
+        S.busy = true;
+        seq([
+          ['ok', '✓ SAMIT valida el usuario y la clave', '✓ SAMIT checks the user and password'],
+          ['k', '› entran sus empresas activas en el conector: 1', '› their companies enabled for the connector: 1'],
+          ['mu', '🔒 la clave de SAMIT queda cifrada', '🔒 the SAMIT password is stored encrypted'],
+          ['ok', '✓ código de un solo uso + PKCE (S256)', '✓ one-time code + PKCE (S256)'],
+          ['ok', '✓ token de acceso y de refresco: solo se guarda su hash', '✓ access and refresh tokens: only their hash is stored']
+        ], function(){
+          S.busy = false; S.conn = true; S.step = null;
+          S.msgs = S.msgs.filter(function(m){ return m.k !== 'login'; });
+          msg({k:'sys', f:function(){ return T('✓ Conectado a Samit · ', '✓ Connected to Samit · ') + L(RO); }});
+          msg({k:'a', f:function(){ return T('Listo, ya puedo consultar los datos de tu empresa. ¿Qué quieres saber?', 'Done, I can now look up your company\'s data. What would you like to know?'); }});
+          render();
+          refocus('.cx-chips .r-chip');
+          say(T('Conectado a Samit, solo lectura.', 'Connected to Samit, read-only.'));
+        });
+      }
+      function ask(id){
+        var q = findQ(id); if(!q || !S.conn || S.busy) return;
+        S.busy = true;
+        msg({k:'u', f:function(){ return L(q.q); }});
+        var steps = q.tool ? [
+          function(){
+            log('in', '› herramienta: ' + q.tool, '› tool: ' + q.tool);
+            msg({k:'tool', f:function(){ return '⚙ ' + q.tool + ' · ' + L(q.args) + ' · <i>' + L(RO) + '</i>'; }});
+            msg({k:'dots'});
+          },
+          ['ok', '✓ token válido (se compara su hash) · empresa activa', '✓ valid token (its hash is compared) · company enabled'],
+          function(){ log('k', function(){ return '› ' + L(q.args) + ' · ' + L(RO); }); },
+          ['mu', '→ API de integraciones del ERP', '→ ERP integrations API'],
+          function(){ log('ok', function(){ return '✓ ' + L(q.rows) + ' · ' + T('con el nombre de la empresa', 'tagged with the company name'); }); },
+          ['mu', '✎ bitácora: herramienta, empresa y tiempo', '✎ log: tool, company and time']
+        ] : [
+          function(){ log('in', '› el asistente busca una herramienta para anular', '› the assistant looks for a tool to void it'); msg({k:'dots'}); },
+          function(){
+            log('er', '✕ no hay ninguna: todas son de solo lectura', '✕ there is none: every tool is read-only');
+            noDots();
+            msg({k:'tool', no:true, f:function(){ return '⚙ ' + T('ninguna herramienta escribe en el ERP', 'no tool writes to the ERP'); }});
+            msg({k:'dots'});
+          }
+        ];
+        seq(steps, function(){
+          noDots(); msg({k:'a', f:q.a});
+          S.busy = false; render();
+          refocus('[data-q="' + id + '"]');
+          say(T('Respuesta del asistente: ', 'Assistant reply: ') + strip(q.a()));
+        });
+      }
+
+      msgsEl.addEventListener('click', function(e){
+        var b = e.target.closest('[data-act]'); if(!b || b.disabled) return;
+        if(b.dataset.act === 'connect') connect();
+        else if(b.dataset.act === 'login') login();
+      });
+      chipsEl.addEventListener('click', function(e){
+        var b = e.target.closest('[data-q]'); if(!b || b.disabled) return;
+        ask(b.dataset.q);
+      });
+      $('cxReset').addEventListener('click', function(){ init(); render(); say(T('Demo reiniciada.', 'Demo reset.')); });
+
+      init(); render();
+      langHooks.push(render);
+    })();
+
+    // ============================================================
+    // §08 — Filmstrip de capturas: arrastrar, flechas, deslizador
     // ============================================================
     (function(){
       var film = document.getElementById('film'), shots = [].slice.call(film.querySelectorAll('.shot'));

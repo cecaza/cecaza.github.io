@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-en="Misterio en la Hacienda — A multiplayer deduction game in the browser (Node.js + Socket.io) | Cesar Carvajal">Misterio en la Hacienda — Juego de deducción multijugador en el navegador (Node.js + Socket.io) | Cesar Carvajal</title>
+  <meta name="description" data-en="Misterio en la Hacienda is a turn-based deduction game, in the style of the classic detective board games, to play online with friends from a phone or a computer: rooms joined by link, suggestions that play out like a scene, a detective's notebook and an optional Jarvis mode. Node.js + Socket.io, with tests that play full games with automated players." content="Misterio en la Hacienda es un juego de deducción por turnos, al estilo de los clásicos de detectives, para jugar en línea con amigos desde el celular o el computador: salas por enlace, sugerencias que se viven como una escena, libreta de detective y un modo Jarvis opcional. Node.js + Socket.io, con pruebas que juegan partidas completas con jugadores automáticos." />
+  <meta name="author" content="Cesar Carvajal" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#f2ead9" />
+  <meta name="color-scheme" content="light" />
+  <link rel="canonical" href="https://cecaza.github.io/misterio/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Cesar Carvajal" />
+  <meta property="og:title" content="Misterio en la Hacienda — ¿Quién fue, con qué y dónde?" />
+  <meta property="og:description" content="Un juego de deducción por turnos para jugar en línea con amigos, desde el celular o el computador. Node.js + Socket.io." />
+  <meta property="og:url" content="https://cecaza.github.io/misterio/" />
+  <meta property="og:locale" content="es_CO" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:image" content="https://cecaza.github.io/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23211810'/%3E%3Cpath d='M38 38l13 13' stroke='%23e0a458' stroke-width='8' stroke-linecap='round'/%3E%3Ccircle cx='27' cy='27' r='14' fill='%238f2430' stroke='%23e0a458' stroke-width='5'/%3E%3Cpath d='M23 23.5a4.5 4.5 0 1 1 6 4.2c-1.3.5-2 1.4-2 2.8' fill='none' stroke='%23f2ead9' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='27' cy='35' r='1.9' fill='%23f2ead9'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root{
+      /* papel teñido hacia las cartas del juego (pergamino) */
+      --paper:#f2ead9; --paper-2:#e9dec7; --paper-3:#ddcfb2;
+      --ink:#211810; --ink-2:#3e3023; --muted:#6b5a47; --line:#cdbb9c;
+      /* colores del juego (public/style.css): sangre de toro, latón, madera */
+      --blood:#8f2430; --blood-ink:#7a1f2b; --crimson:#d7263d;
+      --brass:#e0a458; --brass-2:#cbb68c; --brass-ink:#875a17;
+      --wood:#17130f; --wood-2:#231c16; --wood-3:#2e261e; --wline:#3a3027; --wtext:#f1e8da; --wmuted:#a4947f;
+      --ok:#5cb85c; --ok-ink:#2f7a3a;
+      /* modo Jarvis */
+      --cyan:#3fd0ff; --cyan-2:#7fe3ff; --jbg:#08121a; --jbg-2:#0d1b26; --jtext:#d9f6ff; --jmuted:#8fb3c4; --jwarn:#ffb36b; --jline:#183a4c;
+      --display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+      --serif:"Instrument Serif",Georgia,serif;
+      --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth;scroll-padding-top:70px}
+    body{font-family:var(--display);font-size:1.02rem;color:var(--ink);background:var(--paper);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+    body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.35;mix-blend-mode:multiply;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .35 0 0 0 .25 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+    a{color:inherit}
+    button{font:inherit;color:inherit}
+    ::selection{background:var(--brass);color:var(--ink)}
+    .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:0}
+    .skip{position:absolute;left:-999px;top:0;background:var(--ink);color:var(--paper);padding:10px 16px;font-weight:700;z-index:200}
+    .skip:focus{left:12px;top:12px}
+    :focus-visible{outline:2px solid var(--blood);outline-offset:3px}
+
+    .progress{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--blood);transform-origin:0 50%;transform:scaleX(var(--p,0));z-index:60}
+
+    /* ---------- Nav ---------- */
+    nav{position:sticky;top:0;z-index:50;background:rgba(242,234,217,.86);backdrop-filter:blur(8px);border-bottom:1px solid var(--ink)}
+    nav .wrap{display:flex;align-items:center;justify-content:space-between;height:58px;gap:12px}
+    .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:1rem;letter-spacing:-.01em;white-space:nowrap}
+    .brand .yr{font-family:var(--mono);font-size:.72rem;color:var(--muted);font-weight:500}
+    .navr{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:.8rem}
+    .appname{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ink)}
+    .appname svg{width:24px;height:24px;flex:none}
+    .lang{display:inline-flex;border:1px solid var(--ink);margin-left:6px}
+    .lang button{background:transparent;color:var(--ink);border:0;padding:6px 9px;font:700 .72rem var(--mono);cursor:pointer}
+    .lang button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+    @media (max-width:560px){ .brand .yr{display:none} .appname span{display:none} }
+
+    /* ---------- Botones (sistema editorial) ---------- */
+    .btn{display:inline-flex;align-items:center;gap:8px;font-weight:700;padding:12px 20px;font-size:.95rem;text-decoration:none;border:1.5px solid var(--ink);transition:transform .15s ease,box-shadow .15s ease,background .15s ease;font-family:var(--display);cursor:pointer}
+    .btn:hover{transform:translate(-3px,-3px);box-shadow:3px 3px 0 var(--ink)}
+    .btn-ink{background:var(--ink);color:var(--paper)}
+    .btn-ink:hover{box-shadow:3px 3px 0 var(--blood)}
+    .btn-blood{background:var(--blood);color:#fff}
+    .btn-line{background:transparent;color:var(--ink)}
+
+    /* ---------- Hero ---------- */
+    .hero{border-bottom:1px solid var(--ink);overflow:hidden}
+    .hero-meta{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:.75rem;color:var(--muted);padding-top:22px;text-transform:uppercase;letter-spacing:.08em}
+    .hero-meta b{color:var(--ink);font-weight:700}
+    .dot-c{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--crimson);margin-right:8px;vertical-align:1px}
+    @keyframes flick{0%,100%{opacity:1}38%{opacity:.5}44%{opacity:.95}62%{opacity:.4}70%{opacity:1}}
+    .titlerow{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-top:10px}
+    .bigt{font-weight:800;letter-spacing:-.035em;line-height:.88;margin-left:-.04em;min-width:0}
+    .tw{position:relative;display:inline-block;font-size:clamp(3.9rem,15vw,12rem);vertical-align:top}
+    .tw .w,.tw .zoom > span{display:block;padding:.06em .04em .1em 0}
+    .tw .zoom{position:absolute;inset:0;background:var(--paper);color:var(--blood);pointer-events:none;
+      clip-path:circle(var(--r,0px) at var(--x,30%) var(--y,50%));-webkit-clip-path:circle(var(--r,0px) at var(--x,30%) var(--y,50%))}
+    .tw .zoom > span{transform-origin:var(--x,30%) var(--y,50%);transform:scale(1.32)}
+    .tw .lens{position:absolute;left:calc(var(--x,30%) - var(--r,0px));top:calc(var(--y,50%) - var(--r,0px));width:calc(var(--r,0px) * 2);height:calc(var(--r,0px) * 2);border-radius:50%;
+      border:max(4px,calc(var(--r,0px) * .1)) solid var(--brass);box-shadow:0 0 0 2px var(--ink),inset 0 0 0 2px var(--ink),5px 7px 0 rgba(33,24,16,.16);pointer-events:none;
+      background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.6) 0 7%,transparent 8%)}
+    .tw .lens::after{content:"";position:absolute;left:86%;top:86%;width:calc(var(--r,0px) * .95);height:max(7px,calc(var(--r,0px) * .24));background:var(--ink);border-radius:999px;transform-origin:0 50%;transform:rotate(45deg) translateY(-50%)}
+    .bigt .sub{display:block;font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em;font-size:clamp(1.9rem,6.2vw,5.2rem);line-height:1;color:var(--blood-ink);margin-top:.02em;padding-left:.06em}
+
+    .seal{position:relative;flex:0 0 auto;width:clamp(120px,14vw,180px);aspect-ratio:1}
+    .seal svg{width:100%;height:100%;overflow:visible}
+    .seal .ring{transform-box:view-box;transform-origin:100px 100px}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @media (max-width:640px){ .seal{display:none} }
+
+    .hero-copy{display:grid;grid-template-columns:1fr 1.15fr;gap:40px;align-items:start;padding-top:22px;padding-bottom:40px}
+    .tagline{font-size:clamp(1.55rem,3.3vw,2.5rem);font-weight:700;line-height:1.1;letter-spacing:-.03em}
+    .tagline em{color:var(--blood-ink);font-size:1.1em}
+    .tagline small{display:block;font-size:max(.5em,.9rem);font-weight:500;color:var(--ink-2);letter-spacing:-.01em;margin-top:12px;line-height:1.38}
+    .pitch{color:var(--ink-2);font-size:1.05rem}
+    .pitch strong{color:var(--ink);font-weight:700}
+    .status{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--blood-ink);border:1px solid currentColor;padding:5px 10px;margin:18px 0 20px}
+    .status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+    .actions{display:flex;flex-wrap:wrap;gap:10px}
+    @media (max-width:860px){ .hero-copy{grid-template-columns:1fr;gap:20px} }
+
+    .ticker{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--ink)}
+    .ticker > div{padding:14px 18px;border-right:1px solid var(--line)}
+    .ticker > div:last-child{border-right:0}
+    .ticker .n{font-weight:700;font-size:1.12rem;letter-spacing:-.02em;line-height:1.2}
+    .ticker .l{font-family:var(--mono);font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+    .ticker .hl .n{color:var(--blood-ink)}
+    @media (max-width:860px){ .ticker{grid-template-columns:repeat(2,1fr)} .ticker > div{border-bottom:1px solid var(--line)} .ticker > div:nth-child(2n){border-right:0} .ticker > div:last-child{grid-column:1/-1;border-bottom:0} }
+
+    /* ---------- Secciones ---------- */
+    section{padding:88px 0;border-bottom:1px solid var(--ink)}
+    .shead{display:grid;grid-template-columns:120px 1fr;gap:20px;margin-bottom:44px;align-items:start}
+    .sidx{font-family:var(--mono);font-size:.75rem;color:var(--muted);padding-top:14px}
+    .sidx b{color:var(--blood-ink);font-weight:700}
+    .stitle{font-size:clamp(2.4rem,7vw,5.2rem);font-weight:800;line-height:.95;letter-spacing:-.045em}
+    .stitle em{color:var(--blood-ink)}
+    .ssub{color:var(--ink-2);max-width:64ch;margin-top:14px}
+    .pill{display:inline-block;font-family:var(--mono);font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:4px 9px;border:1px solid var(--ink);background:var(--brass);color:var(--ink)}
+    .demo-label{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:14px;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+    .note{font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-top:14px;max-width:90ch}
+    @media (max-width:700px){ .shead{grid-template-columns:1fr;gap:4px} .sidx{padding-top:0} section{padding:64px 0} }
+
+    /* ---------- §01 La escena: la mesa del juego ---------- */
+    .mesa{position:relative;border:1px solid var(--ink);color:var(--wtext);box-shadow:8px 8px 0 var(--blood);
+      background:radial-gradient(ellipse at 50% 0%,#2a2118 0%,var(--wood) 64%)}
+    .mesa button{cursor:pointer}
+    .mesa :focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+    .ms-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;padding:10px 16px;border-bottom:1px solid var(--wline);font:500 .7rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--wmuted)}
+    .ms-bar b{color:var(--brass);font-weight:700}
+    .ms-redeal{background:transparent;border:1px solid var(--wline);border-radius:8px;padding:6px 10px;font:700 .68rem var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--wtext)}
+    .ms-redeal:hover{border-color:var(--brass);color:var(--brass)}
+    .ms-grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr)}
+    .ms-build{padding:18px 18px 20px;border-right:1px solid var(--wline);min-width:0}
+    .ms-h{font-family:var(--serif);font-style:italic;font-weight:400;font-size:1.55rem;line-height:1.1;color:var(--wtext);margin-bottom:12px}
+    .ms-h4{font:700 .66rem var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--wmuted);margin:18px 0 8px}
+    .slots{display:grid;gap:8px}
+    .slot{display:grid;grid-template-columns:54px minmax(0,1fr);align-items:center;gap:8px}
+    .sl-w{font-family:var(--serif);font-style:italic;font-size:1.15rem;color:var(--brass);text-align:right;line-height:1.05}
+    .sl-box{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;align-items:center;background:var(--wood-2);border:1px solid var(--wline);border-radius:12px;min-height:58px}
+    .sl-b{align-self:stretch;background:transparent;border:0;font-size:1.4rem;line-height:1;color:var(--wmuted);border-radius:10px}
+    .sl-b:hover:not(:disabled){color:var(--brass);background:var(--wood-3)}
+    .sl-b:disabled{opacity:.35;cursor:default}
+    .sl-v{display:flex;align-items:center;gap:9px;min-width:0;padding:6px 2px}
+    .sl-v > span{display:flex;flex-direction:column;min-width:0;font-weight:700;font-size:.92rem;line-height:1.2}
+    .sl-v small{font:500 .6rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--wmuted)}
+    .sl-v b{font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+    .ms-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+    .gbtn{font-family:var(--display);font-weight:700;font-size:.92rem;line-height:1.2;padding:10px 14px;border-radius:10px;border:1px solid var(--wline);background:var(--wood-3);color:var(--wtext)}
+    .gbtn:hover:not(:disabled){border-color:var(--brass)}
+    .gbtn.primary{background:var(--brass);color:#1a1208;border-color:transparent}
+    .gbtn.primary:hover:not(:disabled){background:#eab56d}
+    .gbtn.danger{background:#4a1a21;border-color:#7a2a35;color:#ffd5db}
+    .gbtn.danger.armed{background:var(--crimson);border-color:var(--crimson);color:#fff}
+    .gbtn:disabled{opacity:.5;cursor:default}
+    #ms-go{flex:1 1 120px}
+    .ms-tip{margin-top:12px;font-size:.84rem;color:var(--wmuted);min-height:2.6em;line-height:1.35}
+    .hand{display:flex;flex-wrap:wrap;gap:6px}
+
+    .ms-stage{position:relative;padding:18px;min-width:0}
+    .scene{background:rgba(35,28,22,.92);border:1px solid var(--brass);border-radius:14px;padding:12px 14px 12px;min-height:440px;box-shadow:0 12px 30px rgba(0,0,0,.45);display:flex;flex-direction:column}
+    .sc-idle{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:20px;color:var(--wmuted);font-size:.95rem;max-width:40ch;margin:0 auto}
+    .sc-q{font-family:var(--serif);font-style:italic;font-size:6rem;line-height:.8;color:var(--brass)}
+    .sc-head{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:1.25rem;line-height:1.1}
+    .sc-head b{font-weight:400;font-style:italic}
+    .sc-n{margin-left:auto;font:500 .66rem var(--mono);color:var(--wmuted);letter-spacing:.06em}
+    .sc-cards{display:flex;gap:8px;justify-content:center;margin:10px 0 8px}
+    .sc-list{list-style:none;display:flex;flex-direction:column;gap:3px}
+    .sc-p{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;font-size:.92rem;transition:background .3s ease,opacity .3s ease;min-width:0}
+    .sc-p small{font:500 .62rem var(--mono);color:var(--wmuted);text-transform:uppercase;letter-spacing:.05em}
+    .sc-st{margin-left:auto;color:var(--wmuted);text-align:right;font-size:.86rem;line-height:1.25}
+    .sc-p.wait{opacity:.5}
+    .sc-p.rest{opacity:.35}
+    .sc-p.checking{background:#2e261d}
+    .sc-p.checking .sc-st{color:var(--wtext)}
+    .sc-p.no .sc-st{color:#e8968c}
+    .sc-p.has{background:#3a2c14}
+    .sc-p.has .sc-st{color:var(--brass);font-weight:700}
+    .sc-p.has .av{box-shadow:0 0 0 3px var(--brass)}
+    .sc-p.showed .sc-st{color:var(--ok);font-weight:700}
+    .mini-back{display:inline-block;width:11px;height:15px;vertical-align:-2px;margin-right:3px;border-radius:2px;border:1px solid var(--brass-2);background:repeating-linear-gradient(45deg,#6b2d2d 0 3px,#7d3838 3px 6px)}
+    .sc-end{margin-top:auto;padding-top:10px}
+    .sc-big{text-align:center;padding:8px 6px}
+    .sc-big p{font-size:1.02rem;font-weight:700}
+    .sc-big small{display:block;color:var(--wmuted);font-size:.84rem;margin-top:2px}
+    .secret{display:flex;align-items:center;gap:14px;border:1px dashed var(--brass);border-radius:12px;padding:10px 12px;background:rgba(224,164,88,.07)}
+    .secret p{font-size:.92rem;line-height:1.3}
+    .secret p b{display:block;font-family:var(--serif);font-style:italic;font-weight:400;font-size:1.6rem;color:var(--brass);line-height:1.1;margin-top:2px}
+    .secret small{display:block;color:var(--wmuted);font-size:.78rem;margin-top:4px;line-height:1.3}
+    .sc-react{display:flex;justify-content:center;gap:3px;margin-top:10px;flex-wrap:wrap}
+    .sc-react button{font-size:1.1rem;padding:4px 6px;line-height:1;background:transparent;border:1px solid var(--wline);border-radius:8px}
+    .sc-react button:hover{border-color:var(--brass)}
+
+    .verdict{position:relative;text-align:center;padding:12px 8px 4px;margin-top:auto}
+    .verdict .vt{font-family:var(--serif);font-style:italic;font-size:2.3rem;line-height:1}
+    .verdict.ok .vt{color:var(--brass)}
+    .verdict.bad .vt{color:#ff8a8a}
+    .verdict .vs{color:var(--wmuted);font-size:.9rem;margin:6px auto 12px;max-width:36ch}
+    .verdict .ve{font:700 .64rem var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--wmuted)}
+    .verdict .gbtn{margin-top:6px}
+    .vstamp{position:absolute;right:4px;top:-6px;border:3px solid var(--crimson);color:var(--crimson);font:800 .82rem/1 var(--mono);letter-spacing:.08em;padding:6px 8px;transform:rotate(-10deg);background:rgba(23,19,15,.6);box-shadow:inset 0 0 0 2px rgba(23,19,15,.8),inset 0 0 0 4px var(--crimson)}
+
+    /* avatares y cartas, con el lenguaje visual del juego */
+    .av{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--c,#555);color:var(--f,#fff);border:2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.55);font:italic 400 .95rem/1 var(--serif)}
+    .av.md{width:40px;height:40px;font-size:1.35rem}
+    .gc{--cw:64px;--tc:#9b2c2c;width:var(--cw);aspect-ratio:5/7;flex:none;display:flex;flex-direction:column;background:linear-gradient(#fbf6ea,#ece0c6);color:#2a1f16;border-radius:calc(var(--cw) * .09);border:2px solid var(--brass-2);box-shadow:0 3px 8px rgba(0,0,0,.45);overflow:hidden;position:relative}
+    .gc.weapon{--tc:#3f3f3f} .gc.room{--tc:#2f6b3a}
+    .gc.xs{--cw:30px} .gc.sm{--cw:54px} .gc.md{--cw:66px} .gc.lg{--cw:84px}
+    .gc-top{background:var(--tc);color:#fff;font:700 max(6px,calc(var(--cw) * .1))/1 var(--mono);text-transform:uppercase;letter-spacing:.05em;text-align:center;padding:calc(var(--cw) * .05) 0;white-space:nowrap;overflow:hidden}
+    .gc-art{flex:1;display:grid;place-items:center;min-height:0}
+    .gc-art i{display:grid;place-items:center;width:calc(var(--cw) * .54);height:calc(var(--cw) * .54);font:italic 400 calc(var(--cw) * .34)/1 var(--serif)}
+    .gc.suspect .gc-art i{border-radius:50%;background:var(--c);color:var(--f);border:2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.45)}
+    .gc.weapon .gc-art i{width:calc(var(--cw) * .42);height:calc(var(--cw) * .42);border-radius:3px;background:#2a2622;color:#f1e8da;transform:rotate(45deg)}
+    .gc.weapon .gc-art i span{transform:rotate(-45deg)}
+    .gc.room .gc-art i{width:calc(var(--cw) * .48);height:calc(var(--cw) * .58);border-radius:calc(var(--cw) * .26) calc(var(--cw) * .26) 3px 3px;background:#2f6b3a;color:#f1e8da}
+    .gc-name{font-weight:700;font-size:max(8.5px,calc(var(--cw) * .14));text-align:center;line-height:1.1;padding:0 3px calc(var(--cw) * .08);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .gc.xs{border-width:1.5px;border-radius:4px} .gc.xs .gc-top,.gc.xs .gc-name{display:none}
+    .gc.xs .gc-art i{width:20px;height:20px;font-size:.8rem} .gc.xs.weapon .gc-art i{width:15px;height:15px} .gc.xs.room .gc-art i{width:17px;height:21px;border-radius:9px 9px 2px 2px}
+
+    .fx{position:absolute;inset:0;pointer-events:none;z-index:5}
+    .flyc{position:absolute;width:30px;height:42px;margin:-21px 0 0 -15px;border-radius:4px;border:2px solid var(--brass-2);background:repeating-linear-gradient(45deg,#6b2d2d 0 5px,#7d3838 5px 10px);box-shadow:0 6px 14px rgba(0,0,0,.6);transition:transform .85s cubic-bezier(.45,0,.25,1)}
+    .bub{position:absolute;font-size:28px;line-height:1;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));animation:bubFade 1.6s ease-out forwards}
+    @keyframes bubFade{0%{opacity:0}15%{opacity:1}75%{opacity:1}100%{opacity:0}}
+    @keyframes bubbleUp{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}10%{opacity:1;transform:translate(-50%,-50%) scale(1.3)}35%{opacity:1;transform:translate(-50%,-60%) scale(1)}100%{opacity:0;transform:translate(-50%,-230%) scale(1)}}
+    @keyframes dealIn{from{transform:translateY(30px) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+    @keyframes flipIn{from{transform:perspective(800px) rotateY(90deg)}to{transform:perspective(800px) rotateY(0)}}
+    @keyframes think{from{box-shadow:0 0 0 0 rgba(241,232,218,.5)}to{box-shadow:0 0 0 6px rgba(241,232,218,0)}}
+    @keyframes pulse{from{box-shadow:0 0 0 2px var(--brass)}to{box-shadow:0 0 0 6px rgba(224,164,88,.45)}}
+    @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+    @keyframes thunk{from{transform:rotate(-10deg) scale(2.2);opacity:0}to{transform:rotate(-10deg) scale(1);opacity:1}}
+    @keyframes flash{0%,100%{background:transparent}20%,60%{background:rgba(224,164,88,.45)}}
+
+    /* libreta: una hoja de papel sobre la mesa */
+    .ms-note{grid-column:1/-1;border-top:1px solid var(--wline);padding:18px}
+    .nb{background:repeating-linear-gradient(transparent 0 27px,rgba(33,24,16,.07) 27px 28px),var(--paper);color:var(--ink);border-radius:4px;padding:16px 18px 18px 30px;position:relative;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+    .nb::before{content:"";position:absolute;left:16px;top:0;bottom:0;width:1.5px;background:rgba(215,38,61,.45)}
+    .nb-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin-bottom:10px}
+    .nb-head h3{font-family:var(--serif);font-style:italic;font-weight:400;font-size:1.7rem;line-height:1}
+    .nb-head span{font:500 .66rem var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+    .nb-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:22px}
+    .nb h4{font:700 .64rem var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--blood-ink);margin:0 0 6px}
+    .nb h4 small{font-weight:500;color:var(--muted);text-transform:none;letter-spacing:0;margin-left:6px}
+    .nb-list{list-style:none;display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+    .nb-list li{display:flex;align-items:center;gap:9px;font-size:.88rem;line-height:1.3}
+    .nb-list li b{font-weight:700}
+    .nb-j li{font-size:.84rem;color:#0e4e63}
+    .jdot{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--jbg);color:var(--cyan);font:700 .78rem var(--mono)}
+    .nb-none{font-size:.86rem;color:var(--muted);margin-bottom:14px}
+    .nb-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .nb-col h5{font:700 .62rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);border-bottom:1.5px solid var(--ink);padding-bottom:3px;margin-bottom:2px}
+    .nb-r{display:grid;grid-template-columns:minmax(0,1fr) 26px;align-items:center;gap:4px;border-bottom:1px dashed var(--line);padding:2px 0}
+    .nb-r .nm{font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .nb-r.known .nm{text-decoration:line-through;color:var(--muted)}
+    .mk{width:24px;height:24px;border:1.5px solid var(--ink);border-radius:5px;background:rgba(255,255,255,.5);font:700 .9rem/1 var(--mono);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+    .mk:hover{background:#fff}
+    .mk:focus-visible{outline:2px solid var(--blood);outline-offset:1px}
+    .mk.no{color:var(--crimson)} .mk.yes{color:var(--ok-ink)} .mk.maybe{color:var(--brass-ink)}
+
+    @media (prefers-reduced-motion:no-preference){
+      .sc-cards.deal .gc{animation:dealIn .35s backwards}
+      .sc-cards.deal .gc:nth-child(2){animation-delay:.25s}
+      .sc-cards.deal .gc:nth-child(3){animation-delay:.5s}
+      .sc-p.checking .av{animation:think .9s ease-out infinite}
+      .sc-p.has .av{animation:pulse .8s ease-in-out infinite alternate}
+      .secret.flip .gc{animation:flipIn .5s ease-out}
+      .sc-big{animation:pop .4s backwards}
+      .vstamp{animation:thunk .38s cubic-bezier(.2,1.6,.4,1) .3s backwards}
+      .bub{animation:bubbleUp 2.4s ease-out forwards}
+      .nb-r.hl{animation:flash 2.4s ease}
+      .dot-c{animation:flick 2.6s ease-in-out infinite}
+      .seal .ring{animation:spin 32s linear infinite}
+    }
+    @media (prefers-reduced-motion:reduce){ .nb-r.hl{background:rgba(224,164,88,.35)} }
+
+    @media (max-width:900px){
+      .ms-grid{grid-template-columns:1fr}
+      .ms-build{border-right:0;border-bottom:1px solid var(--wline)}
+      .nb-grid{grid-template-columns:1fr;gap:6px}
+    }
+    @media (max-width:520px){
+      .ms-build,.ms-stage,.ms-note{padding:14px 12px}
+      .slot{grid-template-columns:44px minmax(0,1fr);gap:6px}
+      .sl-w{font-size:1rem}
+      .scene{padding:10px;min-height:400px}
+      .sc-p{flex-wrap:wrap;gap:4px 8px;padding:6px}
+      .sc-p small{display:none}
+      .sc-st{font-size:.8rem}
+      .sc-react button{padding:4px;font-size:1rem}
+      .gc.md{--cw:58px}
+      .nb{padding:14px 10px 14px 22px}
+      .nb::before{left:10px}
+      .nb-cols{gap:8px}
+      .nb-r{grid-template-columns:minmax(0,1fr) 22px;gap:2px}
+      .nb-r .nm{font-size:.74rem}
+      .mk{width:22px;height:22px;font-size:.8rem}
+    }
+
+    /* ---------- §02 Reglas: el plano de la hacienda ---------- */
+    .rgrid{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:56px;align-items:start}
+    .bwrap{position:sticky;top:90px}
+    .board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(16,minmax(0,1fr));grid-template-rows:repeat(16,minmax(0,1fr));border:2px solid var(--ink);box-shadow:8px 8px 0 var(--ink);
+      background:var(--paper-2)}
+    .board .bc{border-right:1px solid rgba(33,24,16,.1);border-bottom:1px solid rgba(33,24,16,.1)}
+    .board .bw{background:var(--ink);margin:1px}
+    .board .bs{display:grid;place-items:center}
+    .board .bs b{width:64%;aspect-ratio:1;border-radius:50%;background:var(--c);border:1.5px solid var(--ink);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+    .board .br{position:relative;z-index:1;margin:2px;background:var(--paper);border:1.5px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px;padding:2px;transition:background .2s ease}
+    .board .br:hover{background:#fff7e6}
+    .board .br .nm{font-family:var(--serif);font-style:italic;font-size:clamp(.72rem,2.2vw,1.2rem);line-height:1}
+    .board .br .ps{font:700 clamp(.42rem,1.1vw,.6rem)/1.1 var(--mono);color:var(--blood-ink);text-transform:uppercase;letter-spacing:.03em}
+    .board .bd{position:relative;z-index:2;pointer-events:none}
+    .board .bd::after{content:"";position:absolute;background:var(--brass);border:1px solid var(--ink)}
+    .board .bd.u::after{left:16%;right:16%;top:-1px;height:5px}
+    .board .bd.d::after{left:16%;right:16%;bottom:-1px;height:5px}
+    .board .bd.l::after{top:16%;bottom:16%;left:-1px;width:5px}
+    .board .bd.r::after{top:16%;bottom:16%;right:-1px;width:5px}
+    .bcap{font-family:var(--mono);font-size:.72rem;color:var(--muted);margin-top:18px;line-height:1.5}
+    .bleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:.82rem}
+    .bleg span{display:inline-flex;align-items:center;gap:6px}
+    .bleg i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink);background:var(--c)}
+    .bleg .dr{width:16px;height:6px;border-radius:0;background:var(--brass)}
+
+    .rules{list-style:none;counter-reset:r;border-top:1px solid var(--ink)}
+    .rules li{counter-increment:r;position:relative;padding:16px 0 16px 62px;border-bottom:1px solid var(--line);color:var(--ink-2)}
+    .rules li::before{content:counter(r);position:absolute;left:4px;top:8px;font-family:var(--serif);font-style:italic;font-size:2.5rem;line-height:1;color:var(--blood-ink)}
+    .rules strong{display:block;color:var(--ink);font-size:1.1rem;letter-spacing:-.015em;line-height:1.3}
+    @media (max-width:980px){ .rgrid{grid-template-columns:1fr;gap:40px} .bwrap{position:static;max-width:520px} }
+    @media (max-width:520px){ .board{box-shadow:5px 5px 0 var(--ink)} .rules li{padding-left:48px} .rules li::before{font-size:2rem} }
+
+    .deck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--ink);margin-top:64px;background:var(--paper)}
+    .dk{padding:20px 22px 22px;border-right:1px solid var(--ink)}
+    .dk:last-child{border-right:0}
+    .dk h3{display:flex;align-items:baseline;gap:10px;font-size:1.15rem;letter-spacing:-.02em;margin-bottom:10px}
+    .dk h3 b{font-family:var(--serif);font-style:italic;font-weight:400;font-size:2.2rem;line-height:1;color:var(--blood-ink)}
+    .dk ul{list-style:none}
+    .dk li{display:flex;align-items:baseline;gap:9px;padding:6px 0;border-bottom:1px dashed var(--line);font-weight:600;line-height:1.3}
+    .dk li:last-child{border-bottom:0}
+    .dk li small{font-weight:400;color:var(--muted);font-size:.86rem}
+    .dk li i{flex:none;width:11px;height:11px;border-radius:50%;background:var(--c);border:1.5px solid var(--ink);transform:translateY(1px)}
+    .dk li .ps{font:700 .62rem var(--mono);color:var(--blood-ink);text-transform:uppercase;letter-spacing:.04em;margin-left:auto;white-space:nowrap}
+    @media (max-width:860px){ .deck{grid-template-columns:1fr} .dk{border-right:0;border-bottom:1px solid var(--ink)} .dk:last-child{border-bottom:0} }
+
+    .intr{margin-top:40px}
+    .intr h3{font-size:1.15rem;letter-spacing:-.02em;margin-bottom:4px}
+    .intr > p{color:var(--ink-2);font-size:.95rem;margin-bottom:16px;max-width:70ch}
+    .intr ul{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .intr li{border:1px solid var(--ink);border-top:5px solid var(--blood);background:var(--paper-2);padding:12px 14px 14px}
+    .intr li b{display:block;font-family:var(--serif);font-style:italic;font-weight:400;font-size:1.35rem;line-height:1.1;color:var(--blood-ink);margin-bottom:4px}
+    .intr li span{font-size:.9rem;color:var(--ink-2);line-height:1.4;display:block}
+    @media (max-width:860px){ .intr ul{grid-template-columns:1fr 1fr} }
+    @media (max-width:520px){ .intr ul{grid-template-columns:1fr} }
+
+    /* ---------- §03 Modo Jarvis ---------- */
+    .jsec{position:relative;background:var(--jbg);color:var(--jtext);overflow:hidden}
+    .jsec::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(63,208,255,.035) 0 1px,transparent 1px 3px)}
+    .jsec .wrap{position:relative}
+    .jsec .sidx{color:var(--jmuted)} .jsec .sidx b{color:var(--cyan)}
+    .jsec .stitle em{color:var(--cyan);text-shadow:2px 0 0 rgba(215,38,61,.55),-2px 0 0 rgba(63,208,255,.35)}
+    .jsec .ssub{color:#b6d3e0}
+    .jsec :focus-visible{outline-color:var(--cyan)}
+    .jgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:48px;align-items:start}
+    .jfacts{list-style:none;border-top:1px solid var(--jline)}
+    .jfacts li{padding:14px 0;border-bottom:1px solid var(--jline);color:#b6d3e0;font-size:.95rem}
+    .jfacts b{display:block;color:var(--cyan-2);font-size:1.08rem;letter-spacing:-.01em}
+    .jv{border:2px solid var(--cyan);border-radius:16px;overflow:hidden;background:linear-gradient(var(--jbg-2),var(--jbg));box-shadow:0 0 28px rgba(63,208,255,.22)}
+    .jv-top{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#0f2a3a;color:var(--cyan-2);padding:9px 14px;font:700 .72rem var(--mono);text-transform:uppercase;letter-spacing:.12em}
+    .jv-top .lv{color:var(--jwarn);letter-spacing:.06em;white-space:nowrap}
+    .jv-big{padding:20px 18px 14px;min-height:156px;display:flex;align-items:center;gap:16px;border-bottom:1px solid var(--jline)}
+    .jv-big p{font-size:1.14rem;line-height:1.38;flex:1;min-width:0}
+    .jv-big p.priv{color:var(--jwarn)}
+    .jv-big .gc{position:relative}
+    .jv-big .x::after,.jv-big .lk::after{position:absolute;inset:0;display:grid;place-items:center}
+    .jv-big .x::after{content:"✗";font:900 3.4rem/1 var(--display);color:rgba(215,38,61,.85)}
+    .jv-big .lk::after{content:"🔒";font-size:1.7rem;background:rgba(0,0,0,.5)}
+    .jv-log{list-style:none;padding:10px 14px;font:500 .74rem/1.5 var(--mono);color:var(--jmuted);min-height:132px}
+    .jv-log li{display:grid;grid-template-columns:34px 1fr;gap:6px;padding:2px 0}
+    .jv-log li span:first-child{color:#4f7385}
+    .jv-log li.g{color:var(--cyan-2)} .jv-log li.p{color:var(--jwarn)} .jv-log li.s{color:#c7a6ff}
+    .jv-ctrls{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;padding:12px 14px;border-top:1px solid var(--jline);background:rgba(15,42,58,.45)}
+    .jv-lv{display:flex;align-items:stretch;gap:4px}
+    .jv-lv > span{font:700 .62rem var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--jmuted);align-self:center;margin-right:4px}
+    .jv-lv button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:42px;padding:5px 4px;border-radius:8px;border:1px solid var(--jline);background:transparent;color:var(--jtext);cursor:pointer;line-height:1.1}
+    .jv-lv button b{font:700 .9rem var(--mono)}
+    .jv-lv button small{font:500 .58rem var(--mono);color:var(--jmuted)}
+    .jv-lv button[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:var(--jbg)}
+    .jv-lv button[aria-pressed="true"] small{color:var(--jbg)}
+    .jbtn{font:700 .86rem var(--display);padding:9px 13px;border-radius:10px;border:1px solid var(--cyan);background:transparent;color:var(--cyan-2);cursor:pointer}
+    .jbtn:hover{background:rgba(63,208,255,.12)}
+    .jbtn.main{background:var(--cyan);color:var(--jbg)}
+    .jbtn.main:hover{background:var(--cyan-2)}
+    .jv-stat{padding:8px 14px 12px;font:500 .7rem var(--mono);color:var(--jmuted);background:rgba(15,42,58,.45)}
+    .jnote{font-family:var(--mono);font-size:.72rem;color:var(--jmuted);margin-top:12px}
+    @keyframes jglitch{0%{transform:none;filter:none}33%{transform:translate(-3px,1px) skewX(-3deg);filter:hue-rotate(50deg)}66%{transform:translate(3px,-1px) skewX(2deg);filter:hue-rotate(-40deg)}100%{transform:none;filter:none}}
+    @media (prefers-reduced-motion:no-preference){ .jv.glitch{animation:jglitch .45s steps(3) 2} }
+    .jcat{list-style:none;counter-reset:j;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--jline);border:1px solid var(--jline);margin-top:56px}
+    .jcat li:last-child{grid-column:span 2}
+    .jcat li{counter-increment:j;background:var(--jbg);padding:18px 18px 20px}
+    .jcat .k{display:block;font:700 .66rem var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--cyan)}
+    .jcat .k::before{content:"0" counter(j) " · ";color:var(--jmuted)}
+    .jcat .q{font-family:var(--serif);font-style:italic;font-size:1.3rem;line-height:1.25;color:var(--jtext);margin:8px 0 6px}
+    .jcat p:not(.q){font-size:.88rem;color:var(--jmuted);line-height:1.45}
+    @media (max-width:980px){ .jgrid{grid-template-columns:1fr;gap:32px} .jcat{grid-template-columns:repeat(2,minmax(0,1fr))} }
+    @media (max-width:600px){ .jcat{grid-template-columns:1fr} .jcat li:last-child{grid-column:auto} }
+    @media (max-width:520px){ .jv-lv{width:100%;justify-content:space-between} .jv-lv button{flex:1;min-width:0} .jbtn{flex:1} .jv-big{flex-direction:column;align-items:flex-start;min-height:0} }
+
+    /* ---------- §04 Cómo está hecho ---------- */
+    .arch{border:1px solid var(--ink);background:var(--paper-2);padding:30px;margin-bottom:48px}
+    .arch-row{display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr) 48px minmax(0,1.1fr);align-items:stretch}
+    .ar-node{border:2px solid var(--ink);background:var(--paper);padding:18px 16px;border-radius:18px;min-width:0}
+    .ar-node.srv{border-radius:3px;background:#f7efdc;box-shadow:5px 5px 0 var(--blood)}
+    .ar-lbl{display:block;font-family:var(--mono);font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--blood-ink);margin-bottom:4px}
+    .ar-node h3{font-size:1.12rem;letter-spacing:-.02em;line-height:1.2;margin-bottom:12px}
+    .ar-chips{list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+    .ar-chips li{font-family:var(--mono);font-size:.72rem;padding:5px 8px;border:1px solid var(--ink);background:var(--paper)}
+    .ar-node.srv .ar-chips li:first-child{background:var(--ink);color:var(--paper)}
+    .ar-arrow{position:relative;display:grid;place-items:center}
+    .ar-arrow::before{content:"";position:absolute;left:4px;right:4px;top:50%;height:2px;background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 11px)}
+    .ar-arrow::after{content:"⇄";position:relative;width:26px;height:26px;display:grid;place-items:center;background:var(--brass);border:1.5px solid var(--ink);font-weight:800;font-size:.85rem}
+    .arch-data{margin-top:16px;border:1.5px dashed var(--ink);padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:.93rem;color:var(--ink-2)}
+    .arch-data b{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--blood-ink)}
+    .arch figcaption{margin-top:22px;font-size:clamp(1.15rem,2.2vw,1.5rem);font-weight:700;letter-spacing:-.02em;line-height:1.25}
+    .arch figcaption em{color:var(--blood-ink)}
+    @media (max-width:900px){
+      .arch{padding:20px}
+      .arch-row{grid-template-columns:1fr}
+      .ar-arrow{height:44px}
+      .ar-arrow::before{left:50%;right:auto;top:4px;bottom:4px;width:2px;height:auto;background:repeating-linear-gradient(0deg,var(--ink) 0 6px,transparent 6px 11px)}
+      .ar-arrow::after{content:"⇅"}
+    }
+    .tech{list-style:none;border-top:1px solid var(--ink);counter-reset:t}
+    .tech li{counter-increment:t;display:block;padding:22px 0 22px 140px;border-bottom:1px solid var(--line);color:var(--ink-2);position:relative;transition:background .2s ease}
+    .tech li::before{content:counter(t,lower-alpha) ".";position:absolute;left:0;top:20px;font-family:var(--serif);font-style:italic;font-size:2.2rem;line-height:1;color:var(--blood-ink)}
+    .tech li:hover{background:linear-gradient(90deg,transparent,rgba(224,164,88,.16))}
+    .tech strong{display:block;color:var(--ink);font-size:1.2rem;letter-spacing:-.02em;margin-bottom:2px}
+    @media (max-width:700px){ .tech li{padding-left:48px} .tech li::before{font-size:1.7rem} }
+    .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:28px}
+    .tags span{font-family:var(--mono);font-size:.74rem;padding:4px 9px;background:var(--paper-2);border:1px solid var(--line)}
+
+    /* ---------- Cierre ---------- */
+    .close{background:radial-gradient(ellipse at 12% 0%,rgba(224,164,88,.14),transparent 55%),var(--ink);color:var(--paper);border-bottom:0}
+    .close .sidx{color:#b3a088} .close .sidx b{color:var(--brass)}
+    .close .big{font-size:clamp(3rem,11vw,9rem);font-weight:800;letter-spacing:-.06em;line-height:.88}
+    .close .big em{color:var(--brass)}
+    .close .csub{color:#d9ccb6;max-width:56ch;margin-top:22px;font-size:1.05rem}
+    .clinks{margin-top:40px;border-top:1px solid #4a3a2b}
+    .clinks a{display:grid;grid-template-columns:140px 1fr auto;gap:16px;align-items:center;padding:20px 4px;border-bottom:1px solid #4a3a2b;text-decoration:none;transition:background .2s ease,padding .2s ease}
+    .clinks a:hover{background:var(--brass);color:var(--ink);padding-left:16px;padding-right:16px}
+    .clinks .k{font-family:var(--mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;opacity:.8}
+    .clinks .v{font-size:clamp(1.15rem,3vw,1.9rem);font-weight:600;letter-spacing:-.02em;overflow-wrap:anywhere}
+    .clinks .ar{font-size:1.5rem}
+    .close :focus-visible{outline-color:var(--brass)}
+    @media (max-width:600px){ .clinks a{grid-template-columns:1fr auto} .clinks .k{grid-column:1/-1} }
+
+    footer{background:var(--ink);color:#b3a088;font-family:var(--mono);font-size:.75rem;padding:28px 0 40px;border-top:1px solid #4a3a2b}
+    footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+    footer a{color:var(--paper)}
+
+    @media (prefers-reduced-motion:no-preference){
+      .reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+      .reveal.in{opacity:1;transform:none}
+    }
+    @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main" data-en="Skip to content">Saltar al contenido</a>
+  <div class="progress" aria-hidden="true"></div>
+
+  <nav>
+    <div class="wrap">
+      <a class="brand" href="../" data-en="← Cesar Carvajal <span class='yr'>/ est. 2019</span>">← Cesar Carvajal <span class="yr">/ est. 2019</span></a>
+      <div class="navr">
+        <span class="appname">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#211810"/><path d="M38 38l13 13" stroke="#e0a458" stroke-width="8" stroke-linecap="round"/><circle cx="27" cy="27" r="14" fill="#8f2430" stroke="#e0a458" stroke-width="5"/><path d="M23 23.5a4.5 4.5 0 1 1 6 4.2c-1.3.5-2 1.4-2 2.8" fill="none" stroke="#f2ead9" stroke-width="3" stroke-linecap="round"/><circle cx="27" cy="35" r="1.9" fill="#f2ead9"/></svg>
+          <span>Misterio</span>
+        </span>
+        <div class="lang" role="group" aria-label="Idioma / Language">
+          <button type="button" data-lang-btn="es">ES</button>
+          <button type="button" data-lang-btn="en">EN</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main">
+
+    <!-- HERO -->
+    <header class="hero">
+      <div class="wrap hero-meta">
+        <span><span class="dot-c" aria-hidden="true"></span><b data-en="Project 09">Proyecto 09</b> · <span data-en="Online board game">Juego de mesa en línea</span></span>
+        <span data-en="Node.js · Socket.io · plain JavaScript">Node.js · Socket.io · JavaScript puro</span>
+      </div>
+
+      <div class="wrap titlerow">
+        <h1 class="bigt">
+          <span class="tw" id="tw"><span class="w">Misterio</span><span class="zoom" aria-hidden="true"><span>Misterio</span></span><span class="lens" aria-hidden="true"></span></span>
+          <span class="sub">en la Hacienda</span>
+        </h1>
+        <div class="seal" aria-hidden="true">
+          <svg viewBox="0 0 200 200">
+            <defs>
+              <path id="ring" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0" />
+              <radialGradient id="wax" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#c2414a"/><stop offset=".55" stop-color="#8f2430"/><stop offset="1" stop-color="#5e1820"/></radialGradient>
+            </defs>
+            <g class="ring">
+              <text font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="700" letter-spacing="1" fill="#211810">
+                <textPath href="#ring" textLength="496" data-en="WHO DID IT? · WITH WHAT? · WHERE? · ">¿QUIÉN FUE? · ¿CON QUÉ? · ¿DÓNDE? · </textPath>
+              </text>
+            </g>
+            <path d="M158.0 100.0L159.3 106.7L157.4 113.1L155.2 119.3L152.6 125.3L147.4 129.8L141.2 132.8L137.3 137.3L135.3 144.3L131.6 150.3L125.3 152.5L118.4 152.6L112.2 153.4L106.1 153.8L100.0 152.1L94.2 151.0L87.8 153.3L80.4 156.1L73.8 154.5L69.3 148.9L65.3 143.5L60.7 139.3L56.6 134.6L53.9 129.0L50.1 124.0L44.3 119.5L40.4 113.6L41.9 106.5L46.0 100.0L48.0 94.1L48.2 88.2L49.5 82.3L51.7 76.7L52.6 70.2L53.6 63.0L58.1 58.1L65.5 56.8L72.0 55.5L76.7 51.5L81.4 46.8L87.3 44.2L93.5 42.5L100.0 40.1L106.8 39.7L112.8 44.1L117.4 50.3L122.4 53.6L128.9 54.1L135.2 55.9L139.9 60.1L144.2 64.8L148.7 69.4L151.0 75.4L150.0 82.5L149.6 88.7L153.2 94.0L158.0 100.0Z" fill="url(#wax)" />
+            <circle cx="100" cy="98" r="38" fill="none" stroke="#5e1820" stroke-width="2" opacity=".6" />
+            <text x="100" y="124" text-anchor="middle" font-family="Instrument Serif, Georgia, serif" font-style="italic" font-size="74" fill="#f3dcb4">?</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="wrap hero-copy">
+        <p class="tagline" data-en="Don Facundo was found dead on his hacienda. <em>Who did it, with what and where?</em> <small>A turn-based deduction game, in the style of the classic detective board games, to play online with friends from a phone or a computer.</small>">Don Facundo apareció muerto en su hacienda. <em>¿Quién fue, con qué y dónde?</em> <small>Un juego de deducción por turnos, al estilo de los clásicos de detectives, para jugar en línea con amigos desde el celular o el computador.</small></p>
+        <div>
+          <p class="pitch" data-en="The host creates a room and shares a <strong>link</strong>; everyone joins from their <strong>phone or computer</strong>, with nothing to install. There's a <strong>secret envelope</strong>, dice, a hallway with secret passages, suggestions that play out like a <strong>scene</strong> and a detective's notebook. And an optional mode: <strong>Jarvis</strong>, the house's system, which knows who did it but is glitching, and between turns lets true hints slip.">
+            El anfitrión crea una sala y comparte un <strong>enlace</strong>; cada quien entra desde su
+            <strong>celular o su computador</strong>, sin instalar nada. Hay un <strong>sobre secreto</strong>,
+            dados, un pasillo con pasadizos secretos, sugerencias que se viven como una
+            <strong>escena</strong> y una libreta de detective. Y un modo opcional: <strong>Jarvis</strong>,
+            el sistema de la casa, que sabe quién fue pero está desconfigurado y entre turnos suelta
+            pistas verdaderas.
+          </p>
+          <div class="status" data-en="Personal project · in the browser · up to 6 players">Proyecto personal · en el navegador · hasta 6 jugadores</div>
+          <div class="actions">
+            <a class="btn btn-ink" href="#escena" data-en="Play a suggestion ↓">Jugar una sugerencia ↓</a>
+            <a class="btn btn-line" href="#reglas" data-en="How it's played ↓">Cómo se juega ↓</a>
+            <a class="btn btn-line" href="../" data-en="← Back to portfolio">← Volver al portafolio</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="wrap">
+        <div class="ticker">
+          <div class="hl"><div class="n" data-en="21 cards">21 cartas</div><div class="l" data-en="6 suspects · 6 weapons · 9 places">6 sospechosos · 6 armas · 9 lugares</div></div>
+          <div><div class="n" data-en="Up to 6">Hasta 6</div><div class="l" data-en="players, each on their own screen">jugadores, cada uno en su pantalla</div></div>
+          <div class="hl"><div class="n" data-en="One link">Un enlace</div><div class="l" data-en="to join the room, nothing to install">para entrar a la sala, sin instalar</div></div>
+          <div><div class="n" data-en="Jarvis mode">Modo Jarvis</div><div class="l" data-en="true hints · madness 1 to 5">pistas verdaderas · locura 1 a 5</div></div>
+          <div><div class="n">Node + Socket.io</div><div class="l" data-en="the server is the referee">el servidor es el árbitro</div></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- §01 LA ESCENA (DEMO) -->
+    <section id="escena">
+      <div class="wrap">
+        <div class="shead reveal">
+          <div class="sidx"><b>§01</b> / <span data-en="scene">escena</span></div>
+          <div>
+            <h2 class="stitle" data-en="The suggestion <em>scene</em>">La <em>escena</em> de la sugerencia</h2>
+            <p class="ssub" data-en="In the game, every suggestion plays out like at the table: one by one the others check their cards, everyone sees who has nothing and who has something, and the card travels face down to you. Here you can play it against three simulated players —Beto, Cami and Dani— and, when you're sure, accuse.">En el juego, cada sugerencia se vive como en la mesa: uno a uno los demás revisan sus cartas, todos ven quién no tiene nada y quién tiene algo, y la carta viaja boca abajo hasta ti. Aquí puedes jugarla contra tres jugadores simulados —Beto, Cami y Dani— y, cuando estés seguro, acusar.</p>
+          </div>
+        </div>
+
+        <div class="demo-label reveal">
+          <span class="pill" data-en="illustrative demo">demo ilustrativa</span>
+          <span data-en="simulated players · the game's own cards">jugadores simulados · las cartas del juego</span>
+        </div>
+
+        <div class="mesa reveal" id="mesa">
+          <p class="sr-only" data-en="Interactive demo. On the left you build a suggestion (who, with what, where) with the arrow buttons and see your hand. In the middle, the scene: Beto, Cami and Dani check their cards in turn; the first one who has one of the three cards shows it to you face down, and the result is announced as text. Below, the detective's notebook lists what you were shown and has a grid you can mark. The Accuse button checks your guess against the secret envelope.">Demostración interactiva. A la izquierda armas una sugerencia (quién, con qué, dónde) con los botones de flecha y ves tu mano. En el medio, la escena: Beto, Cami y Dani revisan sus cartas por turnos; el primero que tenga una de las tres te la muestra boca abajo, y el resultado se anuncia como texto. Abajo, la libreta de detective lista lo que te mostraron y tiene una tabla para anotar. El botón Acusar compara tu respuesta con el sobre secreto.</p>
+          <noscript><p style="padding:18px">Activa JavaScript para jugar la demo. · Turn on JavaScript to play the demo.</p></noscript>
+          <div class="ms-bar">
+            <span id="ms-info"></span>
+            <button type="button" class="ms-redeal" id="ms-redeal" data-en="↻ Deal again">↻ Repartir de nuevo</button>
+          </div>
+          <div class="ms-grid">
+            <div class="ms-build">
+              <h3 class="ms-h" data-en="Your suggestion">Tu sugerencia</h3>
+              <div class="slots" id="ms-slots"></div>
+              <div class="ms-acts">
+                <button type="button" class="gbtn primary" id="ms-go"></button>
+                <button type="button" class="gbtn" id="ms-rand" data-en="🎲 Random">🎲 Al azar</button>
+                <button type="button" class="gbtn danger" id="ms-acc"></button>
+              </div>
+              <p class="ms-tip" id="ms-tip" role="status"></p>
+              <h4 class="ms-h4" data-en="Your hand">Tu mano</h4>
+              <div class="hand" id="ms-hand"></div>
+            </div>
+            <div class="ms-stage">
+              <div class="scene" id="ms-scene"></div>
+              <div class="fx" id="ms-fx" aria-hidden="true"></div>
+            </div>
+            <div class="ms-note"><div class="nb" id="ms-note"></div></div>
+          </div>
+          <p class="sr-only" aria-live="polite" id="ms-live"></p>
+        </div>
+        <p class="note" data-en="* An illustrative demo made for this page: it uses the game's suspects, weapons and places and the same order for showing cards, but here only you suggest, with no dice or board, and the others pick at random which card to show.">* Demo ilustrativa, hecha para esta página: usa los sospechosos, armas y lugares del juego y el mismo orden para mostrar cartas, pero aquí sugieres solo tú, sin dados ni tablero, y los demás eligen al azar qué carta mostrar.</p>
+      </div>
+    </section>
+
+    <!-- §02 CÓMO SE JUEGA -->
+    <section id="reglas">
+      <div class="wrap">
+        <div class="shead reveal">
+          <div class="sidx"><b>§02</b> / <span data-en="rules">reglas</span></div>
+          <div>
+            <h2 class="stitle" data-en="How it's <em>played</em>">Cómo se <em>juega</em></h2>
+            <p class="ssub" data-en="The rules, briefly. Anyone who knows the classic detective board games will feel at home; what's new is how it plays out online.">Las reglas, en corto. Quien conozca los clásicos de detectives se sentirá en casa; lo nuevo está en cómo se vive en línea.</p>
+          </div>
+        </div>
+
+        <div class="rgrid">
+          <figure class="bwrap reveal">
+            <p class="sr-only" data-en="Floor plan of the hacienda as the game draws it: a 16 by 16 grid with nine places (Kitchen, Dining room and Living room on top; Library, Courtyard and Study in the middle; Chapel, Stable and Cellar at the bottom), doors, columns in the hallway and six starting squares, one per suspect. Secret passages connect Kitchen with Cellar and Living room with Chapel.">Plano de la hacienda tal como lo dibuja el juego: una cuadrícula de 16 por 16 con nueve lugares (Cocina, Comedor y Sala arriba; Biblioteca, Patio y Despacho en el medio; Capilla, Establo y Bodega abajo), puertas, columnas en el pasillo y seis casillas de salida, una por sospechoso. Los pasadizos secretos unen Cocina con Bodega y Sala con Capilla.</p>
+            <div class="board" id="board" aria-hidden="true"></div>
+            <figcaption class="bcap" data-en="The hacienda's floor plan, drawn from the game's own map: 16 × 16 squares, 9 places with their doors, columns in the hallway and the 6 starting squares.">El plano de la hacienda, dibujado desde el mapa del propio juego: 16 × 16 casillas, 9 lugares con sus puertas, columnas en el pasillo y las 6 salidas.</figcaption>
+            <div class="bleg" aria-hidden="true">
+              <span><i class="dr"></i><span data-en="door">puerta</span></span>
+              <span><i style="--c:#d7263d"></i>Violeta</span><span><i style="--c:#f2c14e"></i>Amaya</span><span><i style="--c:#2a9d4b"></i>Aurelio</span>
+              <span><i style="--c:#2d6cdf"></i>Azcárate</span><span><i style="--c:#8e44ad"></i>Magdalena</span><span><i style="--c:#f4f1ea"></i>Blanca</span>
+            </div>
+          </figure>
+
+          <ol class="rules reveal">
+            <li data-en="<strong>The envelope.</strong> At the start, one suspect, one weapon and one place go into a secret envelope. The other 18 cards are dealt."><strong>El sobre.</strong> Al empezar, un sospechoso, un arma y un lugar van a un sobre secreto. Las otras 18 cartas se reparten.</li>
+            <li data-en="<strong>Dice and hallway.</strong> On your turn you roll two dice and move along the hallway (you can move less). Entering a place ends your move, and you can't pass over anyone."><strong>Dados y pasillo.</strong> En tu turno tiras dos dados y avanzas por el pasillo (puedes avanzar menos). Entrar a un lugar termina el movimiento, y no se pasa por encima de nadie.</li>
+            <li data-en="<strong>Suggest.</strong> Inside a place you say “it was X with Y, here”. That suspect and that weapon move to that place; if someone brought you there, on your turn you can suggest there without moving."><strong>Sugerir.</strong> Dentro de un lugar dices «fue X con Y, aquí». Ese sospechoso y esa arma se mudan a ese lugar; si alguien te trajo, en tu turno puedes sugerir ahí sin moverte.</li>
+            <li data-en="<strong>Refute.</strong> The next player in order who has any of those cards shows you one, in secret. Those who have none say so in public."><strong>Refutar.</strong> El siguiente jugador en orden que tenga alguna de esas cartas te muestra una, en secreto. Los que no tienen ninguna lo dicen en público.</li>
+            <li data-en="<strong>Secret passages.</strong> Kitchen ⇄ Cellar and Living room ⇄ Chapel: you take them instead of rolling the dice."><strong>Pasadizos.</strong> Cocina ⇄ Bodega y Sala ⇄ Capilla: se toman en vez de tirar los dados.</li>
+            <li data-en="<strong>The magnifying glass.</strong> The 1 on each die is a magnifying glass: it counts as one step and draws an intrigue card."><strong>La lupa.</strong> La cara del 1 en cada dado es una lupa: cuenta como un paso y saca una carta de intriga.</li>
+            <li data-en="<strong>Accuse.</strong> Anytime during your turn. If you're right, you win; if you're wrong, you're out but you keep showing cards. If everyone fails, the envelope is revealed."><strong>Acusar.</strong> En cualquier momento de tu turno. Si aciertas, ganas; si fallas, quedas fuera pero sigues mostrando cartas. Si todos fallan, se revela el sobre.</li>
+            <li data-en="<strong>If someone drops.</strong> The game waits. If they don't come back, the host retires them and their cards stay face up for everyone."><strong>Si alguien se cae.</strong> La partida espera. Si no vuelve, el anfitrión lo retira y sus cartas quedan a la vista de todos.</li>
+          </ol>
+        </div>
+
+        <div class="deck reveal">
+          <div class="dk">
+            <h3><b>6</b><span data-en="suspects">sospechosos</span></h3>
+            <ul>
+              <li><i style="--c:#d7263d"></i><span>Violeta Rojas <small data-en="· the niece">· la sobrina</small></span></li>
+              <li><i style="--c:#f2c14e"></i><span>Capitán Amaya <small data-en="· the retired soldier">· el militar retirado</small></span></li>
+              <li><i style="--c:#2a9d4b"></i><span>Don Aurelio Prado <small data-en="· the landowner next door">· el vecino hacendado</small></span></li>
+              <li><i style="--c:#2d6cdf"></i><span>Dr. Azcárate <small data-en="· the town doctor">· el médico del pueblo</small></span></li>
+              <li><i style="--c:#8e44ad"></i><span>Doña Magdalena <small data-en="· the widow">· la viuda</small></span></li>
+              <li><i style="--c:#f4f1ea"></i><span>Sor Blanca <small data-en="· the nun">· la monja</small></span></li>
+            </ul>
+          </div>
+          <div class="dk">
+            <h3><b>6</b><span data-en="weapons">armas</span></h3>
+            <ul>
+              <li data-en="Machete">Machete</li>
+              <li data-en="Revolver">Revólver</li>
+              <li data-en="Poison">Veneno</li>
+              <li data-en="Lasso">Lazo</li>
+              <li data-en="Candlestick">Candelabro</li>
+              <li data-en="Bottle of aguardiente">Botella de aguardiente</li>
+            </ul>
+          </div>
+          <div class="dk">
+            <h3><b>9</b><span data-en="places">lugares</span></h3>
+            <ul>
+              <li data-en="Kitchen <span class='ps'>⇄ Cellar</span>">Cocina <span class="ps">⇄ Bodega</span></li>
+              <li data-en="Dining room">Comedor</li>
+              <li data-en="Living room <span class='ps'>⇄ Chapel</span>">Sala <span class="ps">⇄ Capilla</span></li>
+              <li data-en="Library">Biblioteca</li>
+              <li data-en="Courtyard">Patio</li>
+              <li data-en="Study">Despacho</li>
+              <li data-en="Chapel <span class='ps'>⇄ Living room</span>">Capilla <span class="ps">⇄ Sala</span></li>
+              <li data-en="Stable">Establo</li>
+              <li data-en="Cellar <span class='ps'>⇄ Kitchen</span>">Bodega <span class="ps">⇄ Cocina</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="intr reveal">
+          <h3 data-en="Intrigue cards">Cartas de intriga</h3>
+          <p data-en="They come out with the magnifying glass on the dice, and they give each game its local flavor.">Salen con la lupa del dado, y le dan a cada partida su sabor de pueblo.</p>
+          <ul>
+            <li><b data-en="Town rumor">Rumor en el pueblo</b><span data-en="A random card from another player is revealed to everyone.">Una carta al azar de otro jugador se revela a todos.</span></li>
+            <li><b data-en="Confidence">Confidencia</b><span data-en="The next player secretly shows you a random card.">El siguiente jugador te muestra en secreto una carta al azar.</span></li>
+            <li><b data-en="Shortcut through the coffee field">Atajo por el cafetal</b><span data-en="This turn you can go to any place on the hacienda.">Este turno puedes ir a cualquier lugar de la hacienda.</span></li>
+            <li><b data-en="Second wind">Segundo aire</b><span data-en="When you finish this turn, you play another.">Cuando termines este turno, juegas otro.</span></li>
+            <li><b data-en="Gossip round">Ronda de chismes</b><span data-en="Each player secretly shows a random card to the next one.">Cada jugador le muestra en secreto una carta al azar al siguiente.</span></li>
+            <li><b data-en="Blackout">Apagón</b><span data-en="The power went out: you don't move this turn.">Se fue la luz: este turno no te mueves.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- §03 MODO JARVIS -->
+    <section id="jarvis" class="jsec">
+      <div class="wrap">
+        <div class="shead reveal">
+          <div class="sidx"><b>§03</b> / jarvis</div>
+          <div>
+            <h2 class="stitle" data-en="<em>Jarvis</em> mode">Modo <em>Jarvis</em></h2>
+            <p class="ssub" data-en="An optional mode the host turns on in the lobby. Jarvis is the house's system —a character in the game— who knows who did it but is glitching: at the end of a turn it may fail and let a hint slip. It never lies; it just says too much.">Un modo opcional que el anfitrión prende en la sala de espera. Jarvis es el sistema de la casa —un personaje del juego— que sabe quién fue, pero está desconfigurado: al terminar un turno puede fallar y soltar una pista. Nunca miente; solo dice de más.</p>
+          </div>
+        </div>
+
+        <div class="jgrid">
+          <ul class="jfacts reveal">
+            <li data-en="<b>Madness from 1 to 5</b>It goes up every round, and with it how often Jarvis fails at the end of a turn: from 20% to 80%."><b>Locura de 1 a 5</b>Sube cada ronda, y con ella cuánto falla al terminar un turno: de 20 % a 80 %.</li>
+            <li data-en="<b>Never 4 turns in a row without failing</b>And if the magnifying glass comes up on the dice, it fails for sure."><b>Nunca 4 turnos seguidos sin fallar</b>Y si sale la lupa en el dado, falla seguro.</li>
+            <li data-en="<b>It replaces the intrigue cards</b>With the mode off, the game is the classic one, with its intrigue cards."><b>Reemplaza las cartas de intriga</b>Con el modo apagado, el juego es el clásico, con sus cartas de intriga.</li>
+            <li data-en="<b>Everything it says is true</b>The automated tests check it sentence by sentence against the real cards."><b>Todo lo que dice es verdad</b>Las pruebas automáticas lo revisan frase por frase contra las cartas reales.</li>
+            <li data-en="<b>It goes into the notebook</b>Whatever Jarvis says is written down in every player's notebook."><b>Queda en la libreta</b>Lo que dice Jarvis queda anotado en la libreta de cada jugador.</li>
+          </ul>
+
+          <div class="reveal">
+            <div class="jv" id="jv">
+              <div class="jv-top"><span data-en="Jarvis · the house's system">Jarvis · sistema de la casa</span><span class="lv" id="jv-meter"></span></div>
+              <div class="jv-big" id="jv-big" aria-live="polite"></div>
+              <ul class="jv-log" id="jv-log" aria-hidden="true"></ul>
+              <div class="jv-ctrls">
+                <div class="jv-lv" role="group" aria-labelledby="jv-lvl">
+                  <span id="jv-lvl" data-en="Madness">Locura</span>
+                  <button type="button" data-lv="1" aria-pressed="true"><b>1</b><small>20 %</small></button>
+                  <button type="button" data-lv="2" aria-pressed="false"><b>2</b><small>35 %</small></button>
+                  <button type="button" data-lv="3" aria-pressed="false"><b>3</b><small>50 %</small></button>
+                  <button type="button" data-lv="4" aria-pressed="false"><b>4</b><small>65 %</small></button>
+                  <button type="button" data-lv="5" aria-pressed="false"><b>5</b><small>80 %</small></button>
+                </div>
+                <button type="button" class="jbtn main" id="jv-turn" data-en="End a turn">Terminar un turno</button>
+                <button type="button" class="jbtn" id="jv-lupa" data-en="🔍 Magnifying glass">🔍 Salió la lupa</button>
+              </div>
+              <div class="jv-stat" id="jv-stat"></div>
+            </div>
+            <p class="jnote" data-en="* Illustrative: the hints are worked out from the cards dealt in the demo above (§01), with the game's rules. Use them to solve it. Here you pick the madness level by hand; in the game it rises by itself every round.">* Ilustrativa: las pistas salen de las cartas repartidas en la demo de arriba (§01), con las reglas del juego. Úsalas para resolverla. Aquí eliges la locura a mano; en el juego sube sola cada ronda.</p>
+          </div>
+        </div>
+
+        <ol class="jcat reveal">
+          <li><span class="k" data-en="how many they hold">cuántas tiene</span><p class="q" data-en="“I remember… Beto is holding a weapon among their cards. Yes, that.”">«Recuerdo… Beto guarda un arma entre sus cartas. Sí, eso.»</p><p data-en="With more madness it gets exact: “Beto doesn't have a single place” or “has exactly 2 weapons”.">Con más locura se vuelve exacto: «Beto no tiene ningún lugar» o «tiene exactamente 2 armas».</p></li>
+          <li><span class="k" data-en="what someone showed">lo que alguien mostró</span><p class="q" data-en="“I remembered something: 2 turns ago, Cami showed Ana a place.”">«Me acordé de algo: hace 2 turnos, Cami le mostró a Ana un lugar.»</p><p data-en="The kind of card, never which one.">El tipo de carta, nunca cuál.</p></li>
+          <li><span class="k" data-en="one that isn't it">una que no es</span><p class="q" data-en="“Now I remember something: Candlestick wasn't the weapon.”">«Ya me acordé de algo: Candelabro no fue el arma.»</p><p data-en="Without saying who holds it.">Sin decir quién la tiene.</p></li>
+          <li><span class="k" data-en="it locks a place">cierra un lugar</span><p class="q" data-en="“I locked the Chapel. Nobody gets in until the next round.”">«Cerré Capilla. Nadie entra hasta la próxima ronda.»</p><p data-en="Not even through the secret passage.">Ni por el pasadizo.</p></li>
+          <li><span class="k" data-en="it swaps a card">cambia una carta</span><p class="q" data-en="“Oops! I moved a card from one person to another. I won't say whose.”">«¡Ups! Le pasé una carta de una persona a otra. No diré de quién.»</p><p data-en="Once per game, from madness 3. Each person affected is told in private what they lost and what they got; the envelope is never touched.">Una vez por partida, desde locura 3. A cada afectado le avisa en privado qué perdió y qué recibió; el sobre nunca se toca.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- §04 CÓMO ESTÁ HECHO -->
+    <section id="como-esta-hecho">
+      <div class="wrap">
+        <div class="shead reveal">
+          <div class="sidx"><b>§04</b> / build</div>
+          <div>
+            <h2 class="stitle" data-scramble data-en="How it's built">Cómo está hecho</h2>
+            <p class="ssub" data-en="In plain words.">En palabras sencillas.</p>
+          </div>
+        </div>
+
+        <figure class="arch reveal">
+          <div class="arch-row">
+            <div class="ar-node">
+              <span class="ar-lbl" data-en="Each player · browser">Cada jugador · navegador</span>
+              <h3 data-en="Their phone or computer">Su celular o su computador</h3>
+              <ul class="ar-chips">
+                <li data-en="Plain JS, no build">JS puro, sin build</li>
+                <li data-en="Scene and notebook">Escena y libreta</li>
+                <li data-en="Saved session">Sesión guardada</li>
+              </ul>
+            </div>
+            <div class="ar-arrow" aria-hidden="true"></div>
+            <div class="ar-node">
+              <span class="ar-lbl" data-en="Real time · Socket.io">Tiempo real · Socket.io</span>
+              <h3 data-en="One channel per room">Un canal por sala</h3>
+              <ul class="ar-chips">
+                <li data-en="Actions →">Acciones →</li>
+                <li data-en="← Each player's state">← Estado de cada quien</li>
+                <li data-en="Emoji reactions">Reacciones</li>
+              </ul>
+            </div>
+            <div class="ar-arrow" aria-hidden="true"></div>
+            <div class="ar-node srv">
+              <span class="ar-lbl" data-en="Server · Node.js">Servidor · Node.js</span>
+              <h3 data-en="The referee">El árbitro</h3>
+              <ul class="ar-chips">
+                <li>Express + Socket.io</li>
+                <li data-en="Rooms in memory">Salas en memoria</li>
+                <li data-en="Rules with no network code">Reglas sin red</li>
+              </ul>
+            </div>
+          </div>
+          <p class="arch-data"><b data-en="Shared data file">Archivo de datos compartido</b><span data-en="Suspects, weapons, places, colors and the floor plan: the same file on the server and in the browser.">Sospechosos, armas, lugares, colores y el plano: el mismo archivo en el servidor y en el navegador.</span></p>
+          <figcaption data-en="<em>Everyone sees only their own:</em> the server builds a different state for each player, and never sends your cards to the others.">
+            <em>Cada quien ve lo suyo:</em> el servidor arma un estado distinto para cada jugador, y nunca les manda tus cartas a los demás.
+          </figcaption>
+        </figure>
+
+        <ul class="tech reveal">
+          <li data-en="<strong>The server is the referee.</strong> Every action —rolling, moving, suggesting, showing, accusing— goes to the server, which checks the rules and sends each player only what they're allowed to see: your cards and what you were shown; to the others, that you were shown a card, never which one."><strong>El servidor es el árbitro.</strong> Cada acción —tirar, moverse, sugerir, mostrar, acusar— llega al servidor, que revisa las reglas y le manda a cada jugador solo lo que le toca ver: tus cartas y lo que te mostraron; a los demás, que te mostraron una carta, nunca cuál.</li>
+          <li data-en="<strong>Rooms by link.</strong> The host creates a room and shares a link with a 4-character code (no 0, O, 1 or I, so nobody gets confused). Up to 6 players; a room with no activity for 6 hours deletes itself."><strong>Salas con enlace.</strong> El anfitrión crea una sala y comparte un enlace con un código de 4 caracteres (sin 0, O, 1 ni I, para que nadie se confunda). Hasta 6 jugadores; una sala sin movimiento en 6 horas se borra sola.</li>
+          <li data-en="<strong>If your connection drops, you get your seat back.</strong> The browser keeps a session with its own token; when you reconnect, you pick up where you were. If the host leaves, another connected player takes over; if someone doesn't come back, the host retires them and their cards stay face up."><strong>Si se cae el internet, vuelves a tu puesto.</strong> El navegador guarda una sesión con su propio token; al reconectar, sigues donde ibas. Si el anfitrión se va, otro jugador conectado toma el puesto; si alguien no vuelve, el anfitrión lo retira y sus cartas quedan a la vista.</li>
+          <li data-en="<strong>One file for the theme.</strong> Suspects, weapons, places, colors and the 16 × 16 floor plan (written as text) live in a single file that both the server and the browser read. Swapping the hacienda for another house means editing that file."><strong>Un solo archivo para el tema.</strong> Sospechosos, armas, lugares, colores y el plano de 16 × 16 (escrito como texto) viven en un archivo que leen el servidor y el navegador. Cambiar la hacienda por otra casa es editar ese archivo.</li>
+          <li data-en="<strong>The rules know nothing about the network.</strong> The game logic takes actions and updates its state, with no sockets involved, so it can be tested on its own. Randomness (dealing, dice) uses Node's cryptographic generator."><strong>Las reglas no saben de red.</strong> La lógica del juego recibe acciones y cambia su estado, sin sockets de por medio, así que se puede probar sola. El azar (reparto, dados) usa el generador criptográfico de Node.</li>
+          <li data-en="<strong>Tests with automated players.</strong> One test starts the server, connects three automated players and plays a full game: dealing, moving, suggestions, shown cards, a wrong accusation, the win, reconnecting and a new game. Others check the scene, every intrigue card and that everything Jarvis says is true."><strong>Pruebas con jugadores automáticos.</strong> Una prueba levanta el servidor, conecta tres jugadores automáticos y juega una partida completa: reparto, movimiento, sugerencias, cartas mostradas, una acusación errada, la victoria, la reconexión y una partida nueva. Otras revisan la escena, cada carta de intriga y que todo lo que dice Jarvis sea verdad.</li>
+          <li data-en="<strong>A single process.</strong> State lives in memory, so one instance is enough: it runs with Node or with the included Dockerfile, also behind a proxy and under a sub-path. If it restarts, games in progress are lost: for a game among friends, that's acceptable. And an error in one action is logged without taking the server down."><strong>Un solo proceso.</strong> El estado vive en memoria, así que basta una instancia: corre con Node o con el Dockerfile incluido, también detrás de un proxy y en una subruta. Si se reinicia, se pierden las partidas en curso: para un juego entre amigos, es aceptable. Y un error en una acción se registra sin tumbar el servidor.</li>
+          <li data-en="<strong>No build on the client.</strong> HTML, CSS and plain JavaScript. Emoji reactions go straight to the room without resending the whole state, limited to one every 0.6 seconds per player."><strong>Sin build en el cliente.</strong> HTML, CSS y JavaScript puro. Las reacciones con emoji viajan directo a la sala sin reenviar todo el estado, con un límite de una cada 0,6 segundos por jugador.</li>
+        </ul>
+        <div class="tags reveal">
+          <span>Node.js</span><span>Express</span><span>Socket.io</span><span>WebSockets</span><span>JavaScript</span>
+          <span>HTML</span><span>CSS</span><span>Docker</span><span data-en="Automated tests">Pruebas automáticas</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CIERRE -->
+    <section class="close">
+      <div class="wrap">
+        <div class="shead reveal" style="margin-bottom:18px">
+          <div class="sidx"><b>§05</b> / <span data-en="end">fin</span></div>
+          <div></div>
+        </div>
+        <p class="big reveal" data-en="Case <em>closed</em>.">Caso <em>cerrado</em>.</p>
+        <p class="csub reveal" data-en="It's a personal project with no public link. If you'd like to see it running, write to me.">Es un proyecto personal y no tiene enlace público. Si quieres verlo funcionando, escríbeme.</p>
+        <div class="clinks reveal">
+          <a href="../"><span class="k" data-en="Portfolio">Portafolio</span><span class="v" data-en="See all projects">Ver todos los proyectos</span><span class="ar" aria-hidden="true">←</span></a>
+          <a href="https://wa.me/573128569219" target="_blank" rel="noopener"><span class="k">WhatsApp</span><span class="v">+57 312 856 9219</span><span class="ar" aria-hidden="true">↗</span></a>
+          <a href="mailto:cecaza1085263@gmail.com"><span class="k" data-en="Email">Correo</span><span class="v">cecaza1085263@gmail.com</span><span class="ar" aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span data-en="© 2019 – 2026 · Cesar Carvajal · Misterio en la Hacienda, a personal project">© 2019 – 2026 · Cesar Carvajal · Misterio en la Hacienda, proyecto personal</span>
+      <a href="../" data-en="← Back to portfolio">← Volver al portafolio</a>
+    </div>
+  </footer>
+
+  <script>
+    var REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var GLYPHS = '{}[]()<>;:=+-*/&|!?#$%_01λ=>';
+    function lg(){ return document.documentElement.lang === 'en' ? 'en' : 'es'; }
+    function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+    function fill(s, o){ return String(s).replace(/\{(\w+)\}/g, function(_, k){ return o[k] != null ? o[k] : ''; }); }
+
+    // ---------- Datos del juego: los mismos de su archivo de datos ----------
+    var HAC = (function(){
+      var S = [
+        {id:'s1', n:'Violeta Rojas',     sh:'Violeta',   c:'#d7263d', fg:'#fff'},
+        {id:'s2', n:'Capitán Amaya',     sh:'Amaya',     c:'#f2c14e', fg:'#222'},
+        {id:'s3', n:'Don Aurelio Prado', sh:'Aurelio',   c:'#2a9d4b', fg:'#fff'},
+        {id:'s4', n:'Dr. Azcárate',      sh:'Azcárate',  c:'#2d6cdf', fg:'#fff'},
+        {id:'s5', n:'Doña Magdalena',    sh:'Magdalena', c:'#8e44ad', fg:'#fff'},
+        {id:'s6', n:'Sor Blanca',        sh:'Blanca',    c:'#f4f1ea', fg:'#222'}
+      ];
+      var W = [
+        {id:'w1', n:['Machete','Machete']}, {id:'w2', n:['Revólver','Revolver']}, {id:'w3', n:['Veneno','Poison']},
+        {id:'w4', n:['Lazo','Lasso']}, {id:'w5', n:['Candelabro','Candlestick']},
+        {id:'w6', n:['Botella de aguardiente','Bottle of aguardiente'], sh:['Aguardiente','Aguardiente']}
+      ];
+      var R = [
+        {id:'A', n:['Cocina','Kitchen'], p:'I'}, {id:'B', n:['Comedor','Dining room']}, {id:'C', n:['Sala','Living room'], p:'F'},
+        {id:'D', n:['Biblioteca','Library']}, {id:'H', n:['Patio','Courtyard']}, {id:'E', n:['Despacho','Study']},
+        {id:'F', n:['Capilla','Chapel'], p:'C'}, {id:'G', n:['Establo','Stable']}, {id:'I', n:['Bodega','Cellar'], p:'A'}
+      ];
+      var byId = {};
+      S.forEach(function(x){ x.kind = 'suspect'; byId[x.id] = x; });
+      W.forEach(function(x){ x.kind = 'weapon'; byId[x.id] = x; });
+      R.forEach(function(x){ x.kind = 'room'; byId[x.id] = x; });
+      var ORDER = S.concat(W, R).map(function(x){ return x.id; });
+      // Mapa 16x16 del juego. A-I: lugar · a-i: su puerta · '.': pasillo · '#': columna · 1-6: salida
+      var MAP = [
+        'AAAA5.BBBB..CCCC', 'AAAA..BBBB..CCCC', 'AAAa..bBBB..cCCC', 'AaAA..BbBB..CCcC',
+        '1.........#.....', '.....#.........2', 'DDdD..HhHH..EeEE', 'DDDd..HHHh..EEEE',
+        'DDDD..hHHH..eEEE', 'DdDD..HHhH..EEeE', '3.........#.....', '....#..........4',
+        'FfFF..GGgG..IiII', 'FFFf..gGGG..iIII', 'FFFF..GGGG..IIII', 'FFFF..GGGG.6IIII'
+      ];
+      return {S:S, W:W, R:R, byId:byId, ORDER:ORDER, MAP:MAP};
+    })();
+    // Nombre de una carta en el idioma actual (corto para las cartas pequeñas)
+    function cname(id, full){
+      var c = HAC.byId[id], li = lg() === 'en' ? 1 : 0;
+      if(c.kind === 'suspect') return full ? c.n : c.sh;
+      if(!full && c.sh) return c.sh[li];
+      return c.n[li];
+    }
+
+    // ---------- i18n (ES/EN), sin recargar ----------
+    (function(){
+      var KEY='site-lang';
+      function apply(l){
+        document.documentElement.lang=l;
+        document.querySelectorAll('[data-en]').forEach(function(el){
+          if(el.dataset.es===undefined){
+            el.dataset.es = (el.tagName==='META') ? el.getAttribute('content')
+                          : (el.tagName==='TITLE') ? el.textContent
+                          : el.innerHTML;
+          }
+          var v = (l==='en') ? el.getAttribute('data-en') : el.dataset.es;
+          el._scr = null; // cancela un scramble en curso
+          if(el.tagName==='META'){ el.setAttribute('content', v); }
+          else if(el.tagName==='TITLE'){ document.title = v; }
+          else { el.innerHTML = v; }
+        });
+        document.querySelectorAll('[data-lang-btn]').forEach(function(b){
+          b.setAttribute('aria-pressed', String(b.getAttribute('data-lang-btn')===l));
+        });
+        try{ localStorage.setItem(KEY,l); }catch(e){}
+        document.dispatchEvent(new CustomEvent('site-lang', {detail:l}));
+      }
+      var saved; try{ saved=localStorage.getItem(KEY); }catch(e){}
+      var initial = saved || (((navigator.language||'es').toLowerCase().indexOf('es')===0)?'es':'en');
+      document.addEventListener('click', function(e){
+        var b = e.target.closest('[data-lang-btn]');
+        if(b){ e.preventDefault(); apply(b.getAttribute('data-lang-btn')); }
+      });
+      apply(initial);
+    })();
+
+    // ---------- Scroll: barra de progreso ----------
+    (function(){
+      var root = document.documentElement, ticking = false;
+      function upd(){
+        ticking = false;
+        var max = root.scrollHeight - innerHeight;
+        root.style.setProperty('--p', max > 0 ? (scrollY/max).toFixed(4) : 0);
+      }
+      addEventListener('scroll', function(){ if(!ticking){ ticking = true; requestAnimationFrame(upd); } }, {passive:true});
+      upd();
+    })();
+
+    // ---------- Títulos que se "descifran" ----------
+    function scramble(el){
+      if(REDUCE || el.children.length) return;
+      var id = {}; el._scr = id;
+      var target = el.textContent, n = target.length, t0 = performance.now(), dur = Math.min(1100, 300 + n*45);
+      (function f(t){
+        if(el._scr !== id) return;
+        var k = Math.min(1, (t - t0)/dur), r = Math.floor(k*n), out = '';
+        for(var i=0;i<n;i++){
+          var c = target[i];
+          out += (i < r || c === ' ') ? c : GLYPHS[(Math.random()*GLYPHS.length)|0];
+        }
+        el.textContent = out;
+        if(k < 1) requestAnimationFrame(f); else { el.textContent = target; el._scr = null; }
+      })(t0);
+    }
+
+    // ---------- Reveal on scroll ----------
+    (function(){
+      var els = document.querySelectorAll('.reveal');
+      if(!('IntersectionObserver' in window) || !els.length){ els.forEach(function(e){e.classList.add('in')}); return; }
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if(!en.isIntersecting) return;
+          en.target.classList.add('in'); io.unobserve(en.target);
+          en.target.querySelectorAll('[data-scramble]').forEach(scramble);
+        });
+      }, {rootMargin:'0px 0px -8% 0px'});
+      els.forEach(function(e){ io.observe(e); });
+    })();
+
+    // ---------- Hero: la lupa del dado recorre el título ----------
+    (function(){
+      var tw = document.getElementById('tw'); if(!tw) return;
+      var hero = tw.closest('header') || tw;
+      var W = 0, H = 0, x = 0, y = 0, tx = 0, ty = 0, hover = false, vis = true, raf = 0, t0 = performance.now();
+      function measure(){ W = tw.offsetWidth; H = tw.offsetHeight; tw.style.setProperty('--r', Math.round(H * .3) + 'px'); }
+      function put(){ tw.style.setProperty('--x', x.toFixed(1) + 'px'); tw.style.setProperty('--y', y.toFixed(1) + 'px'); }
+      function still(){ measure(); x = W * .38; y = H * .5; put(); }
+      if(REDUCE){
+        still(); addEventListener('resize', still);
+        if(document.fonts && document.fonts.ready) document.fonts.ready.then(still);
+        return;
+      }
+      measure(); x = tx = W * .2; y = ty = H * .5; put();
+      function frame(t){
+        raf = 0;
+        if(!vis || document.hidden) return;
+        if(!hover){ var k = (t - t0) / 1000; tx = W * (.5 + .4 * Math.sin(k * .5)); ty = H * (.5 + .14 * Math.sin(k * 1.15 + 1)); }
+        x += (tx - x) * .1; y += (ty - y) * .1; put();
+        raf = requestAnimationFrame(frame);
+      }
+      function go(){ if(!raf && vis && !document.hidden) raf = requestAnimationFrame(frame); }
+      hero.addEventListener('pointermove', function(e){
+        if(e.pointerType !== 'mouse') return;
+        var b = tw.getBoundingClientRect(); hover = true;
+        tx = Math.max(0, Math.min(W, e.clientX - b.left)); ty = Math.max(0, Math.min(H, e.clientY - b.top));
+      });
+      hero.addEventListener('pointerleave', function(){ hover = false; });
+      addEventListener('resize', measure);
+      if(document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+      if('IntersectionObserver' in window){ new IntersectionObserver(function(en){ vis = en[0].isIntersecting; go(); }).observe(tw); }
+      document.addEventListener('visibilitychange', go);
+      go();
+    })();
+
+    // ---------- §02 El plano de la hacienda (desde el mapa del juego) ----------
+    (function(){
+      var el = document.getElementById('board'); if(!el) return;
+      var M = HAC.MAP;
+      function at(r, c){ return (r < 0 || c < 0 || r > 15 || c > 15) ? '#' : M[r][c]; }
+      function isCor(ch){ return ch === '.' || /[1-6]/.test(ch); }
+      function draw(){
+        var li = lg() === 'en' ? 1 : 0, html = '', doors = '', b = {};
+        for(var r = 0; r < 16; r++) for(var c = 0; c < 16; c++){
+          var ch = M[r][c], ga = 'grid-area:' + (r + 1) + '/' + (c + 1);
+          if(/[A-I]/i.test(ch)){
+            var id = ch.toUpperCase(), x = b[id] || (b[id] = {r0:r, r1:r, c0:c, c1:c});
+            x.r0 = Math.min(x.r0, r); x.r1 = Math.max(x.r1, r); x.c0 = Math.min(x.c0, c); x.c1 = Math.max(x.c1, c);
+            if(ch !== id){
+              var side = isCor(at(r - 1, c)) ? 'u' : isCor(at(r + 1, c)) ? 'd' : isCor(at(r, c - 1)) ? 'l' : 'r';
+              doors += '<i class="bd ' + side + '" style="' + ga + '"></i>';
+            }
+          }
+          else if(ch === '#') html += '<i class="bw" style="' + ga + '"></i>';
+          else if(ch === '.') html += '<i class="bc" style="' + ga + '"></i>';
+          else { var s = HAC.S[+ch - 1]; html += '<i class="bc bs" style="' + ga + '"><b style="--c:' + s.c + '"></b></i>'; }
+        }
+        HAC.R.forEach(function(rm){
+          var x = b[rm.id];
+          html += '<div class="br" style="grid-area:' + (x.r0 + 1) + '/' + (x.c0 + 1) + '/' + (x.r1 + 2) + '/' + (x.c1 + 2) + '"><span class="nm">' + esc(rm.n[li]) + '</span>' +
+                  (rm.p ? '<span class="ps">⇄ ' + esc(HAC.byId[rm.p].n[li]) + '</span>' : '') + '</div>';
+        });
+        el.innerHTML = html + doors;
+      }
+      draw();
+      document.addEventListener('site-lang', draw);
+    })();
+
+    // ---------- §01 La escena de la sugerencia + §03 consola de Jarvis (comparten la partida) ----------
+    (function(){
+      var mesa = document.getElementById('mesa'); if(!mesa) return;
+      var $ = function(id){ return document.getElementById(id); };
+      var slotsEl = $('ms-slots'), goBtn = $('ms-go'), randBtn = $('ms-rand'), accBtn = $('ms-acc'), tipEl = $('ms-tip'),
+          handEl = $('ms-hand'), sceneEl = $('ms-scene'), fxEl = $('ms-fx'), noteEl = $('ms-note'), infoEl = $('ms-info'),
+          liveEl = $('ms-live'), stage = sceneEl.parentNode, jv = $('jv');
+      var EMO = ['👀','😏','😱','🤔','🤐','😇','😂','🙄'];
+      var CODE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';     // como el juego: sin 0/O ni 1/I
+      var CHANCE = [0, 20, 35, 50, 65, 80];               // % de fallar al terminar un turno, según la locura
+      var PL = { me:{ch:'s1'}, b:{name:'Beto', ch:'s2'}, c:{name:'Cami', ch:'s4'}, d:{name:'Dani', ch:'s6'} };
+      var OTHERS = ['b','c','d'], KINDS = ['suspect','weapon','room'];
+      var LISTS = { suspect:HAC.S, weapon:HAC.W, room:HAC.R };
+      var MK_NEXT = { '':'✗', '✗':'✓', '✓':'?', '?':'' }, MK_CLS = { '':'', '✗':'no', '✓':'yes', '?':'maybe' };
+
+      var T = {
+        es:{ room:'Sala', players:'4 jugadores', sugs:'sugerencias',
+             fue:'Fue', con:'con', en:'en', who:'¿Quién?', what:'¿Con qué?', where:'¿Dónde?', prev:'Anterior', next:'Siguiente',
+             go:'Sugerir', busy:'Mirando…', acc:'Acusar', accSure:'¿Seguro? Acusar',
+             you:'Tú', youSug:'sugieres:', youAcc:'acusas:',
+             idle:'Arma tu sugerencia con las flechas y toca «Sugerir». Los demás revisarán sus cartas, uno por uno.',
+             checking:'revisando sus cartas…', no:'✗ no tiene ninguna', has:'✋ ¡tiene algo!', choosing:'✋ ¡tiene algo! eligiendo…',
+             showed:'le mostró una carta', skip:'no le tocó',
+             nobody:'😮 Nadie tiene ninguna de esas cartas', nobodySub:'Las que no estén en tu mano… están en el sobre.',
+             secret:'{n} te mostró, solo a ti:', secretSub:'Los demás solo vieron que {n} te mostró una carta.',
+             react:'Reaccionar',
+             tipIdle:'Tip: también puedes sugerir cartas de tu mano, para despistar.', tipBusy:'Mira la escena.',
+             tipShown:'Ya quedó en tu libreta. Sigue sugiriendo y, cuando estés seguro, acusa.',
+             tipNobody:'Nadie las tenía: revisa tu mano y anota en la libreta.',
+             tipArmed:'Si fallas, quedas fuera. Toca otra vez para acusar.', tipOver:'Toca «Nueva partida» para repartir otra vez.',
+             okT:'¡Acertaste!', okS:'Caso cerrado con {n} sugerencias.', okS1:'Caso cerrado con 1 sugerencia.',
+             okS0:'Caso cerrado sin una sola sugerencia. ¿Suerte o intuición?', stamp:'CASO CERRADO',
+             badT:'Te equivocaste.', badS:'En el juego quedarías fuera, pero seguirías mostrando cartas.',
+             env:'El sobre tenía', again:'Nueva partida',
+             nb:'Libreta de detective', nbSub:'en el juego se guarda en tu navegador', nbShown:'Te mostraron en secreto', nbFrom:'de {n}',
+             nbNone:'Todavía nadie te ha mostrado nada.', nbJ:'Lo que dijo Jarvis', nbTable:'Tabla', nbHelp:'toca una casilla: ✗ · ✓ · ?',
+             groups:['Sospechosos','Armas','Lugares'], kinds:{suspect:'Sospechoso', weapon:'Arma', room:'Lugar'},
+             mk:{'':'sin marca', '✗':'marcada con ✗', '✓':'marcada con ✓', '?':'marcada con ?'},
+             liveNo:'{n} no tiene ninguna.', liveHas:'{n} tiene algo.', liveShown:'{n} te mostró {c}.', liveNobody:'Nadie tiene ninguna de esas cartas.',
+             liveOk:'¡Acertaste! Era {s} con {w} en {r}.', liveBad:'Te equivocaste. Era {s} con {w} en {r}.',
+             jIntro:'Jarvis, el sistema de la casa, sabe quién fue… pero está desconfigurado. Ayúdenlo a recordar. Cuidado: a veces habla de más.',
+             jCalm:'Jarvis aguantó ({d} de 4 sin fallar).', jLvl:'Jarvis está más alterado (locura {l}/5).', jOpen:'Jarvis volvió a abrir {r}.',
+             jT1:'Recuerdo… {n} guarda {a} entre sus cartas. Sí, eso.', jT0:'Una cosa sé: {n} no tiene {x} entre sus cartas.',
+             jTN:'{n} tiene exactamente {c} {w}. Los conté dos veces.', jDesc:'Ya me acordé de algo: {c} no fue {x}.',
+             jClose:'Cerré {r}. Nadie entra hasta la próxima ronda.',
+             jSwap:'¡Ups! Le pasé una carta de una persona a otra. No diré de quién. Lo que tenían anotado puede haber cambiado.',
+             jSwapMe:'Solo para ti: Jarvis te cambió una carta. Se llevó {a} y ahora tienes {b}.',
+             jStat:'Turno {t} · {d} de 4 sin fallar · el próximo turno falla con {p} %', jClosed:'cerrado: {r} 🔒', jMeter:'locura', jWait:'Esperando a que alguien termine un turno…',
+             a:{suspect:'un sospechoso', weapon:'un arma', room:'un lugar'}, none:{suspect:'ningún sospechoso', weapon:'ningún arma', room:'ningún lugar'},
+             one:{suspect:'sospechoso', weapon:'arma', room:'lugar'}, many:{suspect:'sospechosos', weapon:'armas', room:'lugares'},
+             is:{suspect:'quien lo hizo', weapon:'el arma', room:'el lugar'} },
+        en:{ room:'Room', players:'4 players', sugs:'suggestions',
+             fue:'It was', con:'with the', en:'in the', who:'Who?', what:'With what?', where:'Where?', prev:'Previous', next:'Next',
+             go:'Suggest', busy:'Watching…', acc:'Accuse', accSure:'Sure? Accuse',
+             you:'You', youSug:'suggest:', youAcc:'accuse:',
+             idle:'Build your suggestion with the arrows and tap “Suggest”. The others will check their cards, one by one.',
+             checking:'checking their cards…', no:'✗ has none', has:'✋ has something!', choosing:'✋ has something! choosing…',
+             showed:'showed you a card', skip:'didn’t have to',
+             nobody:'😮 Nobody has any of those cards', nobodySub:'Whichever aren’t in your hand… are in the envelope.',
+             secret:'{n} showed you, and only you:', secretSub:'The others only saw that {n} showed you a card.',
+             react:'React',
+             tipIdle:'Tip: you can also suggest cards from your own hand, to throw them off.', tipBusy:'Watch the scene.',
+             tipShown:'It’s in your notebook now. Keep suggesting and, when you’re sure, accuse.',
+             tipNobody:'Nobody had them: check your hand and take notes.',
+             tipArmed:'If you’re wrong, you’re out. Tap again to accuse.', tipOver:'Tap “New game” to deal again.',
+             okT:'You got it!', okS:'Case closed in {n} suggestions.', okS1:'Case closed in 1 suggestion.',
+             okS0:'Case closed without a single suggestion. Luck or instinct?', stamp:'CASE CLOSED',
+             badT:'Wrong.', badS:'In the game you’d be out, but you’d keep showing cards.',
+             env:'The envelope had', again:'New game',
+             nb:'Detective’s notebook', nbSub:'in the game it’s saved in your browser', nbShown:'Shown to you in secret', nbFrom:'from {n}',
+             nbNone:'Nobody has shown you anything yet.', nbJ:'What Jarvis said', nbTable:'Grid', nbHelp:'tap a box: ✗ · ✓ · ?',
+             groups:['Suspects','Weapons','Places'], kinds:{suspect:'Suspect', weapon:'Weapon', room:'Place'},
+             mk:{'':'no mark', '✗':'marked ✗', '✓':'marked ✓', '?':'marked ?'},
+             liveNo:'{n} has none.', liveHas:'{n} has something.', liveShown:'{n} showed you {c}.', liveNobody:'Nobody has any of those cards.',
+             liveOk:'You got it! It was {s} with the {w} in the {r}.', liveBad:'Wrong. It was {s} with the {w} in the {r}.',
+             jIntro:'Jarvis, the house’s system, knows who did it… but it’s glitching. Help it remember. Careful: sometimes it says too much.',
+             jCalm:'Jarvis held it together ({d} of 4 without failing).', jLvl:'Jarvis is more unhinged (madness {l}/5).', jOpen:'Jarvis unlocked the {r} again.',
+             jT1:'I remember… {n} is holding {a} among their cards. Yes, that.', jT0:'One thing I know: {n} doesn’t have a single {x} among their cards.',
+             jTN:'{n} has exactly {c} {w}. I counted twice.', jDesc:'Now I remember something: {c} wasn’t {x}.',
+             jClose:'I locked the {r}. Nobody gets in until the next round.',
+             jSwap:'Oops! I moved a card from one person to another. I won’t say whose. What you had written down may have changed.',
+             jSwapMe:'Just for you: Jarvis swapped one of your cards. It took {a} and now you have {b}.',
+             jStat:'Turn {t} · {d} of 4 without failing · next turn fails {p}% of the time', jClosed:'locked: {r} 🔒', jMeter:'madness', jWait:'Waiting for someone to end a turn…',
+             a:{suspect:'a suspect', weapon:'a weapon', room:'a place'}, none:{suspect:'suspect', weapon:'weapon', room:'place'},
+             one:{suspect:'suspect', weapon:'weapon', room:'place'}, many:{suspect:'suspects', weapon:'weapons', room:'places'},
+             is:{suspect:'the one who did it', weapon:'the weapon', room:'the place'} }
+      };
+      function L(){ return T[lg()]; }
+      function rnd(n){ return (Math.random() * n) | 0; }
+      function pick(a){ return a[rnd(a.length)]; }
+      function shuffle(a){ for(var i = a.length - 1; i > 0; i--){ var j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+      function pname(id){ return id === 'me' ? L().you : PL[id].name; }
+      function sortCards(a){ return a.slice().sort(function(x, y){ return HAC.ORDER.indexOf(x) - HAC.ORDER.indexOf(y); }); }
+      function kindOf(id){ return HAC.byId[id].kind; }
+
+      function card(id, size, extra){
+        var c = HAC.byId[id], nm = cname(id);
+        var style = c.kind === 'suspect' ? ' style="--c:' + c.c + ';--f:' + c.fg + '"' : '';
+        return '<span class="gc ' + c.kind + ' ' + (size || '') + (extra ? ' ' + extra : '') + '" title="' + esc(cname(id, true)) + '">' +
+               '<span class="gc-top">' + esc(L().kinds[c.kind]) + '</span><span class="gc-art"><i' + style + '><span>' + esc(nm.charAt(0)) + '</span></i></span>' +
+               '<span class="gc-name">' + esc(nm) + '</span></span>';
+      }
+      function av(pid, size){
+        var ch = HAC.byId[PL[pid].ch];
+        return '<span class="av ' + (size || '') + '" data-av="' + pid + '" style="--c:' + ch.c + ';--f:' + ch.fg + '" title="' + esc(ch.n) + '">' + esc(ch.sh.charAt(0)) + '</span>';
+      }
+
+      // ---------- estado ----------
+      var G, SC, J, ANIM = { deal:false, flip:false }, builtKey = null;
+      var vis = false, started = false, touched = false, armT = 0, lastReact = 0;
+
+      function newGame(){
+        cancel();
+        clearTimeout(armT);
+        var sus = shuffle(HAC.S.map(function(x){ return x.id; })), wea = shuffle(HAC.W.map(function(x){ return x.id; })), roo = shuffle(HAC.R.map(function(x){ return x.id; }));
+        var env = { suspect:sus.pop(), weapon:wea.pop(), room:roo.pop() };
+        var deck = shuffle(sus.concat(wea, roo)), ids = ['me','b','c','d'], hands = { me:[], b:[], c:[], d:[] }, i = rnd(4), code = '';
+        while(deck.length){ hands[ids[i % 4]].push(deck.pop()); i++; }
+        for(var k = 0; k < 4; k++) code += CODE[rnd(CODE.length)];
+        G = { env:env, hands:hands, code:code, sel:{ suspect:rnd(6), weapon:rnd(6), room:rnd(9) }, sugs:0, shown:[], hints:[], marks:{}, over:null, armed:false, flash:null };
+        SC = { phase:'idle' };
+        J = { level:1, since:0, inRound:0, turn:0, swap:false, blocked:{}, discarded:[], log:[{ k:'intro' }], last:{ k:'intro' } };
+        fxEl.innerHTML = '';
+        builtKey = null;
+        renderAll(); renderJ(false);
+      }
+      function sel(){ return { suspect:HAC.S[G.sel.suspect].id, weapon:HAC.W[G.sel.weapon].id, room:HAC.R[G.sel.room].id }; }
+      function isBusy(){ return ['reading','checking','choosing','flying'].indexOf(SC.phase) >= 0; }
+
+      // ---------- secuencia que se pausa fuera de pantalla ----------
+      var seq = { steps:[], t:0 };
+      function active(){ return vis && !document.hidden; }
+      function play(steps){
+        seq.steps = steps;
+        if(REDUCE){ while(seq.steps.length) seq.steps.shift().fn(); return; }
+        pump();
+      }
+      function pump(){
+        clearTimeout(seq.t);
+        if(!seq.steps.length || !active()) return;
+        seq.t = setTimeout(function(){ var s = seq.steps.shift(); if(s) s.fn(); pump(); }, seq.steps[0].ms);
+      }
+      function cancel(){ clearTimeout(seq.t); seq.steps = []; }
+
+      // ---------- sugerir: la escena ----------
+      function suggest(){
+        if(isBusy() || G.over) return;
+        var s = sel(), chain = [], refuter = null, matches = [];
+        // el primero en orden que tenga alguna de las tres; los anteriores dicen que no tienen
+        for(var k = 0; k < OTHERS.length && !refuter; k++){
+          var pid = OTHERS[k];
+          var m = G.hands[pid].filter(function(c){ return c === s.suspect || c === s.weapon || c === s.room; });
+          chain.push({ pid:pid, has:m.length > 0 });
+          if(m.length){ refuter = pid; matches = m; }
+        }
+        G.sugs++; G.armed = false; clearTimeout(armT);
+        SC = { phase:'reading', sug:s, chain:chain, checking:-1, seen:0, refuter:refuter, card:refuter ? pick(matches) : null, since:0, n:G.sugs };
+        ANIM.deal = true; renderAll(); ANIM.deal = false;
+        var steps = [];
+        chain.forEach(function(c, k){
+          steps.push({ ms:k === 0 ? 1200 : 300, fn:function(){ SC.phase = 'checking'; SC.checking = k; renderScene(); } });
+          steps.push({ ms:900, fn:function(){
+            SC.checking = -1; SC.seen = k + 1;
+            if(c.has){ SC.phase = 'choosing'; SC.since = Date.now(); if(Math.random() < .6) react(c.pid, pick(['🤐','😏','🙄'])); }
+            renderScene();
+            say(fill(L()[c.has ? 'liveHas' : 'liveNo'], { n:pname(c.pid) }));
+          } });
+        });
+        if(refuter){
+          steps.push({ ms:1300 + rnd(900), fn:function(){ SC.phase = 'flying'; renderScene(); fly(refuter); } });
+          steps.push({ ms:950, fn:function(){
+            SC.phase = 'shown';
+            G.shown.push({ card:SC.card, by:refuter });
+            G.flash = SC.card; ANIM.flip = true; renderAll(); ANIM.flip = false; G.flash = null;
+            say(fill(L().liveShown, { n:pname(refuter), c:cname(SC.card, true) }));
+            if(Math.random() < .55) react(pick(OTHERS.filter(function(p){ return p !== refuter; })), '👀');
+          } });
+        } else {
+          steps.push({ ms:400, fn:function(){ SC.phase = 'nobody'; renderAll(); say(L().liveNobody); react(pick(OTHERS), pick(['😱','🤔'])); } });
+        }
+        play(steps);
+      }
+
+      function accuse(){
+        if(isBusy() || G.over) return;
+        if(!G.armed){
+          G.armed = true; clearTimeout(armT);
+          armT = setTimeout(function(){ G.armed = false; renderBuild(); }, 4000);
+          renderBuild(); return;
+        }
+        clearTimeout(armT); G.armed = false;
+        var a = sel(), e = G.env, ok = a.suspect === e.suspect && a.weapon === e.weapon && a.room === e.room;
+        G.over = { ok:ok }; fxEl.innerHTML = "";
+        SC = { phase:'accused', sug:a, ok:ok, n:G.sugs };
+        ANIM.deal = true; renderAll(); ANIM.deal = false;
+        say(fill(L()[ok ? 'liveOk' : 'liveBad'], { s:cname(e.suspect, true), w:cname(e.weapon, true), r:cname(e.room, true) }));
+      }
+
+      function autoFirst(){
+        if(touched || G.sugs || G.over || isBusy()) return;
+        // una sugerencia que alguien pueda refutar, para ver la escena completa
+        var pid = pick(OTHERS), c = pick(G.hands[pid]), k = kindOf(c);
+        KINDS.forEach(function(kk){ G.sel[kk] = rnd(LISTS[kk].length); });
+        G.sel[k] = LISTS[k].map(function(x){ return x.id; }).indexOf(c);
+        renderBuild(); suggest();
+      }
+
+      // ---------- efectos: carta boca abajo y reacciones ----------
+      function center(el){
+        var a = el.getBoundingClientRect(), b = stage.getBoundingClientRect();
+        return { x:a.left - b.left + a.width / 2, y:a.top - b.top + a.height / 2 };
+      }
+      function fly(pid){
+        if(REDUCE) return;
+        var from = sceneEl.querySelector('.sc-p[data-p="' + pid + '"] .av'), to = sceneEl.querySelector('.sc-head .av');
+        if(!from || !to) return;
+        var a = center(from), b = center(to), c = document.createElement('div');
+        c.className = 'flyc'; c.style.left = a.x + 'px'; c.style.top = a.y + 'px';
+        fxEl.appendChild(c);
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){
+          c.style.transform = 'translate(' + (b.x - a.x) + 'px,' + (b.y - a.y) + 'px) rotate(-12deg) scale(.8)';
+        }); });
+        setTimeout(function(){ c.remove(); }, 950);
+      }
+      function react(pid, emo){
+        if(pid !== 'me' && (REDUCE || !active())) return;
+        var el = sceneEl.querySelector('[data-av="' + pid + '"]'); if(!el) return;
+        var p = center(el), b = document.createElement('span');
+        b.className = 'bub'; b.textContent = emo; b.style.left = p.x + 'px'; b.style.top = p.y + 'px';
+        fxEl.appendChild(b);
+        setTimeout(function(){ b.remove(); }, 2500);
+      }
+      function say(s){ liveEl.textContent = s; }
+
+      // ---------- dibujo ----------
+      function renderInfo(){
+        var t = L();
+        infoEl.innerHTML = esc(t.room) + ' <b>' + esc(G.code) + '</b> · ' + esc(t.players) + ' · ' + esc(t.sugs) + ' <b>' + G.sugs + '</b>';
+      }
+      function tip(){
+        var t = L();
+        if(G.over) return t.tipOver;
+        if(G.armed) return t.tipArmed;
+        if(isBusy()) return t.tipBusy;
+        if(SC.phase === 'shown') return t.tipShown;
+        if(SC.phase === 'nobody') return t.tipNobody;
+        return t.tipIdle;
+      }
+      function renderBuild(){
+        var t = L(), off = isBusy() || !!G.over;
+        var rows = [['suspect', t.who, t.fue], ['weapon', t.what, t.con], ['room', t.where, t.en]];
+        slotsEl.innerHTML = rows.map(function(r){
+          var id = LISTS[r[0]][G.sel[r[0]]].id;
+          return '<div class="slot"><span class="sl-w">' + esc(r[2]) + '</span><div class="sl-box">' +
+            '<button type="button" class="sl-b" data-k="' + r[0] + '" data-d="-1" aria-label="' + esc(t.prev + ' · ' + r[1]) + '"' + (off ? ' disabled' : '') + '>‹</button>' +
+            '<span class="sl-v">' + card(id, 'xs') + '<span><small>' + esc(r[1]) + '</small><b>' + esc(cname(id, true)) + '</b></span></span>' +
+            '<button type="button" class="sl-b" data-k="' + r[0] + '" data-d="1" aria-label="' + esc(t.next + ' · ' + r[1]) + '"' + (off ? ' disabled' : '') + '>›</button></div></div>';
+        }).join('');
+        goBtn.textContent = isBusy() ? t.busy : t.go; goBtn.disabled = off;
+        randBtn.disabled = off;
+        accBtn.textContent = G.armed ? t.accSure : t.acc; accBtn.disabled = off;
+        accBtn.classList.toggle('armed', G.armed);
+        tipEl.textContent = tip();
+        handEl.innerHTML = sortCards(G.hands.me).map(function(c){ return card(c, 'sm'); }).join('');
+      }
+      function secs(){ return Math.max(0, Math.floor((Date.now() - SC.since) / 1000)); }
+      function row(pid){
+        var t = L(), ci = -1, cls = 'wait', st = '';
+        for(var i = 0; i < SC.chain.length; i++) if(SC.chain[i].pid === pid) ci = i;
+        if(ci >= 0 && ci === SC.checking){ cls = 'checking'; st = esc(t.checking); }
+        else if(ci >= 0 && ci < SC.seen){
+          if(!SC.chain[ci].has){ cls = 'no'; st = esc(t.no); }
+          else if(SC.phase === 'shown'){ cls = 'showed'; st = '<i class="mini-back"></i>' + esc(t.showed); }
+          else if(SC.phase === 'choosing'){ cls = 'has'; st = esc(t.choosing) + ' <span data-since>' + secs() + ' s</span>'; }
+          else { cls = 'has'; st = esc(t.has); }
+        } else if(ci < 0 && SC.seen >= SC.chain.length){ cls = 'rest'; st = esc(t.skip); }
+        return '<li class="sc-p ' + cls + '" data-p="' + pid + '">' + av(pid) + '<b>' + esc(PL[pid].name) + '</b><small>' + esc(HAC.byId[PL[pid].ch].sh) + '</small><span class="sc-st">' + st + '</span></li>';
+      }
+      function endBox(){
+        var t = L();
+        if(SC.phase === 'nobody') return '<div class="sc-big"><p>' + esc(t.nobody) + '</p><small>' + esc(t.nobodySub) + '</small></div>';
+        if(SC.phase === 'shown') return '<div class="secret' + (ANIM.flip ? ' flip' : '') + '">' + card(SC.card, 'lg') +
+          '<div><p>' + esc(fill(t.secret, { n:pname(SC.refuter) })) + ' <b>' + esc(cname(SC.card, true)) + '</b></p><small>' + esc(fill(t.secretSub, { n:pname(SC.refuter) })) + '</small></div></div>';
+        return '';
+      }
+      function verdict(){
+        var t = L(), e = G.env, ok = SC.ok, sub = ok ? (SC.n === 0 ? t.okS0 : SC.n === 1 ? t.okS1 : fill(t.okS, { n:SC.n })) : t.badS;
+        return '<div class="verdict ' + (ok ? 'ok' : 'bad') + '">' + (ok ? '<span class="vstamp" aria-hidden="true">' + esc(t.stamp) + '</span>' : '') +
+          '<p class="vt">' + esc(ok ? t.okT : t.badT) + '</p><p class="vs">' + esc(sub) + '</p>' +
+          '<p class="ve">' + esc(t.env) + '</p><div class="sc-cards">' + card(e.suspect, 'sm') + card(e.weapon, 'sm') + card(e.room, 'sm') + '</div>' +
+          '<button type="button" class="gbtn primary" data-again>' + esc(t.again) + '</button></div>';
+      }
+      function renderScene(force){
+        var t = L();
+        var key = SC.phase === 'idle' ? 'idle' : SC.phase === 'accused' ? 'acc' + SC.n : 'sug' + SC.n;
+        if(force || key !== builtKey){
+          builtKey = key;
+          if(SC.phase === 'idle'){
+            sceneEl.innerHTML = '<div class="sc-idle"><span class="sc-q" aria-hidden="true">?</span><p>' + esc(t.idle) + '</p></div>';
+            return;
+          }
+          var head = '<div class="sc-head">' + av('me', 'md') + '<span><b>' + esc(t.you) + '</b> ' + esc(SC.phase === 'accused' ? t.youAcc : t.youSug) + '</span><span class="sc-n">#' + SC.n + '</span></div>' +
+                     '<div class="sc-cards' + (ANIM.deal ? ' deal' : '') + '">' + card(SC.sug.suspect, 'md') + card(SC.sug.weapon, 'md') + card(SC.sug.room, 'md') + '</div>';
+          if(SC.phase === 'accused'){ sceneEl.innerHTML = head + verdict(); return; }
+          sceneEl.innerHTML = head + '<ul class="sc-list"></ul><div class="sc-end"></div><div class="sc-react" role="group" aria-label="' + esc(t.react) + '">' +
+            EMO.map(function(e){ return '<button type="button" data-emo="' + e + '" aria-label="' + esc(t.react + ' ' + e) + '">' + e + '</button>'; }).join('') + '</div>';
+        }
+        if(SC.phase === 'idle' || SC.phase === 'accused') return;
+        sceneEl.querySelector('.sc-list').innerHTML = OTHERS.map(row).join('');
+        sceneEl.querySelector('.sc-end').innerHTML = endBox();
+      }
+      function renderNote(){
+        var t = L();
+        var shown = G.shown.length
+          ? '<ul class="nb-list">' + G.shown.slice().reverse().map(function(x){ return '<li>' + card(x.card, 'xs') + '<span><b>' + esc(cname(x.card, true)) + '</b> ' + esc(fill(t.nbFrom, { n:pname(x.by) })) + '</span></li>'; }).join('') + '</ul>'
+          : '<p class="nb-none">' + esc(t.nbNone) + '</p>';
+        var jc = G.hints.length
+          ? '<h4>' + esc(t.nbJ) + '</h4><ul class="nb-list nb-j">' + G.hints.slice().reverse().map(function(c){ return '<li>' + (c.card ? card(c.card, 'xs') : '<span class="jdot" aria-hidden="true">J</span>') + '<span>' + esc(jText(c)) + '</span></li>'; }).join('') + '</ul>'
+          : '';
+        var cols = [HAC.S, HAC.W, HAC.R].map(function(list, gi){
+          return '<div class="nb-col"><h5>' + esc(t.groups[gi]) + '</h5>' + list.map(function(c){
+            var v = G.marks[c.id] || '';
+            return '<div class="nb-r' + (G.flash === c.id ? ' hl' : '') + (v === '✓' ? ' known' : '') + '"><span class="nm" title="' + esc(cname(c.id, true)) + '">' + esc(cname(c.id)) + '</span>' +
+                   '<button type="button" class="mk ' + MK_CLS[v] + '" data-mk="' + c.id + '" aria-label="' + esc(cname(c.id, true) + ': ' + t.mk[v]) + '">' + esc(v) + '</button></div>';
+          }).join('') + '</div>';
+        }).join('');
+        noteEl.innerHTML = '<div class="nb-head"><h3>' + esc(t.nb) + '</h3><span>' + esc(t.nbSub) + '</span></div><div class="nb-grid"><div><h4>' + esc(t.nbShown) + '</h4>' + shown + jc + '</div>' +
+                           '<div><h4>' + esc(t.nbTable) + '<small>' + esc(t.nbHelp) + '</small></h4><div class="nb-cols">' + cols + '</div></div></div>';
+      }
+      function renderAll(){ renderInfo(); renderBuild(); renderScene(true); renderNote(); }
+
+      // ---------- §03 Jarvis: las mismas fallas del juego, sobre esta partida ----------
+      function jText(e){
+        var t = L(), o = e.o || {};
+        switch(e.k){
+          case 'intro': return t.jIntro;
+          case 'calm': return fill(t.jCalm, { d:o.d });
+          case 'lvl': return fill(t.jLvl, { l:o.l });
+          case 'open': return fill(t.jOpen, { r:cname(o.r) });
+          case 't1': return fill(t.jT1, { n:o.n, a:t.a[o.kind] });
+          case 't0': return fill(t.jT0, { n:o.n, x:t.none[o.kind] });
+          case 'tN': return fill(t.jTN, { n:o.n, c:o.c, w:o.c === 1 ? t.one[o.kind] : t.many[o.kind] });
+          case 'desc': return fill(t.jDesc, { c:cname(o.c, true), x:t.is[kindOf(o.c)] });
+          case 'close': return fill(t.jClose, { r:cname(o.r) });
+          case 'swap': return t.jSwap;
+          case 'swapMe': return fill(t.jSwapMe, { a:cname(o.lost, true), b:cname(o.got, true) });
+        }
+        return '';
+      }
+      var GL = {
+        // cuántas cartas de un tipo tiene alguien (con más locura, más exacto)
+        tiene:function(){
+          var holders = OTHERS.filter(function(p){ return G.hands[p].length; });
+          if(!holders.length) return null;
+          var p = pick(holders), count = { suspect:0, weapon:0, room:0 };
+          G.hands[p].forEach(function(c){ count[kindOf(c)]++; });
+          var zero = KINDS.filter(function(k){ return !count[k]; });
+          if(J.level >= 2 && zero.length && rnd(2)) return { k:'t0', o:{ n:PL[p].name, kind:pick(zero) } };
+          var k = pick(KINDS.filter(function(x){ return count[x]; }));
+          if(J.level >= 3) return { k:'tN', o:{ n:PL[p].name, kind:k, c:count[k] } };
+          return { k:'t1', o:{ n:PL[p].name, kind:k } };
+        },
+        // una carta que no está en el sobre, sin decir quién la tiene
+        descarte:function(){
+          var pool = []; ['me'].concat(OTHERS).forEach(function(p){ pool = pool.concat(G.hands[p]); });
+          pool = pool.filter(function(c){ return J.discarded.indexOf(c) < 0; });
+          if(!pool.length) return null;
+          var c = pick(pool); J.discarded.push(c);
+          return { k:'desc', o:{ c:c }, card:c, mark:'x' };
+        },
+        // cierra un lugar por una ronda
+        cierra:function(){
+          var open = HAC.R.map(function(r){ return r.id; }).filter(function(r){ return !J.blocked[r]; });
+          if(!open.length) return null;
+          var r = pick(open); J.blocked[r] = 4;
+          return { k:'close', o:{ r:r }, card:r, mark:'lk' };
+        },
+        // una vez por partida: cambia una carta entre dos personas y no dice entre quiénes
+        cambio:function(){
+          var holders = ['me'].concat(OTHERS).filter(function(p){ return G.hands[p].length; });
+          if(J.swap || holders.length < 2) return null;
+          var a = pick(holders), b = pick(holders.filter(function(p){ return p !== a; }));
+          var ha = G.hands[a], hb = G.hands[b], ca = pick(ha), cb = pick(hb);
+          ha[ha.indexOf(ca)] = cb; hb[hb.indexOf(cb)] = ca;
+          J.swap = true;
+          if(a === 'me') J.priv = { k:'swapMe', o:{ lost:ca, got:cb }, priv:true };
+          if(b === 'me') J.priv = { k:'swapMe', o:{ lost:cb, got:ca }, priv:true };
+          return { k:'swap' };
+        }
+      };
+      function glitch(){
+        var weights = [['tiene', 3], ['descarte', 2], ['cierra', 1]];
+        if(J.level >= 3 && !J.swap) weights.push(['cambio', 1]);
+        var n = rnd(weights.reduce(function(s, w){ return s + w[1]; }, 0)), kind = null;
+        for(var i = 0; i < weights.length && !kind; i++){ n -= weights[i][1]; if(n < 0) kind = weights[i][0]; }
+        var out = null, order = [kind, 'tiene', 'descarte'];
+        for(var k = 0; k < order.length && !out; k++) out = GL[order[k]]();
+        if(!out) return false;
+        out.t = J.turn; out.g = true;
+        J.log.push(out); G.hints.push(out); J.last = out;
+        if(J.priv){ J.priv.t = J.turn; J.log.push(J.priv); J.last = J.priv; J.priv = null; renderBuild(); }
+        return true;
+      }
+      function jTurn(lupa){
+        J.turn++;
+        Object.keys(J.blocked).forEach(function(r){ if(--J.blocked[r] <= 0){ delete J.blocked[r]; J.log.push({ k:'open', o:{ r:r }, t:J.turn }); } });
+        J.since++;
+        var fired = false;
+        if(lupa || J.since >= 4 || rnd(100) < CHANCE[J.level]){ fired = glitch(); J.since = 0; }
+        if(!fired) J.log.push({ k:'calm', o:{ d:J.since }, t:J.turn });
+        if(++J.inRound >= 4){ J.inRound = 0; if(J.level < 5){ J.level++; J.log.push({ k:'lvl', o:{ l:J.level }, t:J.turn }); } }
+        renderJ(fired);
+        renderNote();
+      }
+      function jScramble(el){
+        if(REDUCE) return;
+        var target = el.textContent, n = target.length, t0 = performance.now(), dur = 650, id = {}; el._scr = id;
+        (function f(t){
+          if(el._scr !== id) return;
+          var k = Math.min(1, (t - t0) / dur), r = Math.floor(k * n), out = '';
+          for(var i = 0; i < n; i++){ var c = target[i]; out += (i < r || c === ' ') ? c : GLYPHS[(Math.random() * GLYPHS.length) | 0]; }
+          el.textContent = out;
+          if(k < 1) requestAnimationFrame(f); else el.textContent = target;
+        })(t0);
+      }
+      function renderJ(fresh){
+        if(!jv) return;
+        var t = L(), e = J.last || { k:'intro' };
+        $('jv-meter').textContent = t.jMeter + ' ' + '●●●●●'.slice(0, J.level) + '○○○○○'.slice(0, 5 - J.level);
+        jv.querySelectorAll('[data-lv]').forEach(function(b){ b.setAttribute('aria-pressed', String(+b.getAttribute('data-lv') === J.level)); });
+        var big = $('jv-big'), q = lg() === 'en' ? ['“', '”'] : ['«', '»'];
+        big.innerHTML = '<p class="' + (e.priv ? 'priv' : '') + '">' + q[0] + esc(jText(e)) + q[1] + '</p>' + (e.card ? card(e.card, 'md', e.mark) : '');
+        $('jv-log').innerHTML = J.log.length < 2 ? '<li><span>—</span><span>' + esc(t.jWait) + '</span></li>' : J.log.slice(-6).map(function(x){
+          var cls = x.priv ? 'p' : x.k === 'swap' ? 's' : x.g ? 'g' : '';
+          return '<li class="' + cls + '"><span>' + (x.t ? 'T' + x.t : '—') + '</span><span>' + esc(jText(x)) + '</span></li>';
+        }).join('');
+        var closed = Object.keys(J.blocked).map(function(r){ return cname(r); });
+        $('jv-stat').textContent = fill(t.jStat, { t:J.turn, d:J.since, p:J.since + 1 >= 4 ? 100 : CHANCE[J.level] }) + (closed.length ? ' · ' + fill(t.jClosed, { r:closed.join(', ') }) : '');
+        if(fresh){
+          jScramble(big.querySelector('p'));
+          if(!REDUCE){ jv.classList.remove('glitch'); void jv.offsetWidth; jv.classList.add('glitch'); }
+        }
+      }
+
+      // ---------- eventos ----------
+      mesa.addEventListener('click', function(e){
+        var b = e.target.closest('button'); if(!b || b.disabled) return;
+        if(b.classList.contains('sl-b')){
+          touched = true;
+          var k = b.getAttribute('data-k'), d = +b.getAttribute('data-d'), len = LISTS[k].length;
+          G.sel[k] = (G.sel[k] + d + len) % len; G.armed = false;
+          renderBuild();
+          var again = slotsEl.querySelector('.sl-b[data-k="' + k + '"][data-d="' + d + '"]'); if(again) again.focus();
+          return;
+        }
+        if(b === goBtn){ touched = true; suggest(); return; }
+        if(b === randBtn){ touched = true; KINDS.forEach(function(kk){ G.sel[kk] = rnd(LISTS[kk].length); }); G.armed = false; renderBuild(); return; }
+        if(b === accBtn){ touched = true; accuse(); if(G.over){ var nb = sceneEl.querySelector('[data-again]'); if(nb) nb.focus({ preventScroll:true }); } return; }
+        if(b.id === 'ms-redeal' || b.hasAttribute('data-again')){ touched = true; newGame(); goBtn.focus({ preventScroll:true }); return; }
+        if(b.hasAttribute('data-emo')){
+          var now = Date.now(); if(now - lastReact < 600) return;   // como el servidor: una cada 0,6 s
+          lastReact = now; react('me', b.getAttribute('data-emo')); return;
+        }
+        if(b.hasAttribute('data-mk')){
+          var id = b.getAttribute('data-mk');
+          G.marks[id] = MK_NEXT[G.marks[id] || ''];
+          renderNote();
+          var mk = noteEl.querySelector('[data-mk="' + id + '"]'); if(mk) mk.focus();
+        }
+      });
+      if(jv) jv.addEventListener('click', function(e){
+        var b = e.target.closest('button'); if(!b) return;
+        if(b.hasAttribute('data-lv')){ J.level = +b.getAttribute('data-lv'); renderJ(false); return; }
+        if(b.id === 'jv-turn') jTurn(false);
+        if(b.id === 'jv-lupa') jTurn(true);
+      });
+      setInterval(function(){
+        if(SC.phase !== 'choosing' || !active()) return;
+        var s = sceneEl.querySelector('[data-since]'); if(s) s.textContent = secs() + ' s';
+      }, 500);
+      document.addEventListener('site-lang', function(){ renderAll(); renderJ(false); });
+
+      if('IntersectionObserver' in window){
+        new IntersectionObserver(function(en){
+          vis = en[0].isIntersecting;
+          if(vis){
+            pump();
+            if(!started){ started = true; setTimeout(autoFirst, REDUCE ? 0 : 700); }
+          } else clearTimeout(seq.t);
+        }, { threshold:.2 }).observe(mesa);
+      } else { vis = true; started = true; }
+      document.addEventListener('visibilitychange', function(){ if(document.hidden) clearTimeout(seq.t); else pump(); });
+
+      newGame();
+    })();
+  </script>
+</body>
+</html>

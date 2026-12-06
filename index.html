@@ -545,6 +545,7 @@
                 <li data-en="<strong>Dulce Espera</strong> — pregnancy app in Flutter with offline-first, partner sync and in-app payments. Published on Google Play."><strong>Dulce Espera</strong> — App de embarazo en Flutter con offline-first, sincronización en pareja y pagos in-app. Publicada en Google Play.</li>
                 <li data-en="<strong>Cinexa</strong> — movie app in Flutter to master clean architecture and dependency injection."><strong>Cinexa</strong> — App de cine en Flutter para dominar clean architecture e inyección de dependencias.</li>
                 <li data-en="<strong>Control</strong> — the bank's payment notices on every till, live: a capture phone reads them and each branch sees, hears and uses each payment only once (Flutter + Kotlin + Firebase, React portal). <a href='control/'>See the project →</a>"><strong>Control</strong> — los avisos de pago del banco en cada caja, en vivo: un celular captador los lee y cada sede ve, oye y usa cada pago una sola vez (Flutter + Kotlin + Firebase, portal en React). <a href="control/">Ver el proyecto →</a></li>
+                <li data-en="<strong>Misterio en la Hacienda</strong> — online multiplayer deduction game (Node.js + Socket.io) with live suggestion scenes and an optional Jarvis mode. <a href='misterio/'>See the project →</a>"><strong>Misterio en la Hacienda</strong> — juego de deducción multijugador en línea (Node.js + Socket.io), con escenas de sugerencia en vivo y un modo Jarvis opcional. <a href="misterio/">Ver el proyecto →</a></li>
               </ul>
             </div>
           </li>
@@ -568,6 +569,8 @@
                 <li data-en="<strong>Field sales app (.NET MAUI):</strong> orders, invoicing and accounts receivable with <strong>offline-first</strong> operation, sync, permission-based access and receipt printing over <strong>Bluetooth (ESC/POS)</strong>. Published on Google Play as <strong>Samit Móvil</strong>."><strong>App de fuerza de ventas (.NET MAUI):</strong> pedidos, facturación y cartera con operación <strong>offline-first</strong>, sincronización, control por permisos e impresión de recibos por <strong>Bluetooth (ESC/POS)</strong>. Publicada en Google Play como <strong>Samit Móvil</strong>.</li>
                 <li data-en="<strong>Backend &amp; services (ASP.NET / SQL Server):</strong> a multi-company platform for invoicing, inventory, accounting, payroll and POS, with a <strong>multi-tenant</strong> setup in cloud and on-premise."><strong>Backend y servicios (ASP.NET / SQL Server):</strong> plataforma multiempresa para facturación, inventario, contabilidad, nómina y POS, con esquema <strong>multi-tenant</strong> en nube y local.</li>
                 <li data-en="<strong>Samit Tienda (2026, ASP.NET Core .NET 10):</strong> the gatekeeper between a public per-company web store and the ERP — encrypted token per store, zone-based delivery, SMS-verified customers, credit limit and pay-on-credit checked on the server, key-protected order tracking and per-store app install (PWA). <a href='samit/#tienda'>See the store →</a>"><strong>Samit Tienda (2026, ASP.NET Core .NET 10):</strong> el portero entre una tienda web pública por empresa y el ERP: token cifrado por tienda, domicilio por zonas, cliente verificado por SMS, cupo y pago a crédito validados en el servidor, seguimiento con clave e instalación como app (PWA). <a href="samit/#tienda">Ver la tienda →</a></li>
+                <li data-en="<strong>Store POS server (2026, ASP.NET Core .NET 8):</strong> every till sends it its sales; it numbers them with the store's DIAN resolution, uploads them to the ERP and keeps working without internet, with a backup server that never repeats a number. <a href='samit/#pos'>See the server →</a>"><strong>Servidor POS de la tienda (2026, ASP.NET Core .NET 8):</strong> todas las cajas le mandan sus ventas; las numera con la resolución DIAN de la tienda, las sube al ERP y sigue funcionando sin internet, con un servidor de respaldo que nunca repite un número. <a href="samit/#pos">Ver el servidor →</a></li>
+                <li data-en="<strong>MCP connector (2026, ASP.NET Core .NET 10):</strong> a client's Claude or ChatGPT queries their ERP read-only, with its own OAuth 2.1 server and on the client's own plan; in a test environment for now. <a href='samit/#mcp'>See the connector →</a>"><strong>Conector MCP (2026, ASP.NET Core .NET 10):</strong> el Claude o el ChatGPT de un cliente consulta su ERP en solo lectura, con servidor OAuth 2.1 propio y el plan del propio cliente; por ahora en pruebas. <a href="samit/#mcp">Ver el conector →</a></li>
                 <li data-en="<strong>Desktop ERP (WinForms) and earlier mobile apps</strong> in Xamarin and React Native for clients and field operations."><strong>ERP de escritorio (WinForms) y apps móviles previas</strong> en Xamarin y React Native para clientes y operaciones en campo.</li>
               </ul>
             </div>
@@ -704,18 +707,20 @@
                 <span class="badge live" data-en="On Google Play">En Google Play</span>
               </div>
               <div class="kind" data-en="Mobile + desktop + backend">Móvil + escritorio + backend</div>
-              <p data-en="Business software ecosystem: an <strong>offline-first field sales app</strong> in .NET MAUI (orders, receivables, Bluetooth printing) and a backend with <strong>invoicing, inventory, accounting and payroll</strong>. It also has a <strong>restaurant mode</strong> already in use — table map, kitchen screen and pre-bill — and, since October 2026, <strong>Samit Tienda</strong>: a web store per company where buyers order with no username or password and the order lands in the ERP, through an <strong>ASP.NET Core .NET 10</strong> gatekeeper that checks prices, delivery zones, credit and receivables on the server.">
+              <p data-en="Business software ecosystem: an <strong>offline-first field sales app</strong> in .NET MAUI (orders, receivables, Bluetooth printing) and a backend with <strong>invoicing, inventory, accounting and payroll</strong>. It also has a <strong>restaurant mode</strong> already in use — table map, kitchen screen and pre-bill — and, since October 2026, <strong>Samit Tienda</strong>: a web store per company where buyers order with no username or password and the order lands in the ERP, through an <strong>ASP.NET Core .NET 10</strong> gatekeeper that checks prices, delivery zones, credit and receivables on the server. Plus a <strong>store POS server</strong> that keeps the tills invoicing without internet, and an <strong>MCP connector</strong> so a client's assistant can query their ERP read-only.">
                 Ecosistema de software empresarial: app de <strong>fuerza de ventas offline-first</strong> en
                 .NET MAUI (pedidos, cartera, impresión Bluetooth) y backend con <strong>facturación,
                 inventario, contabilidad y nómina</strong>. Además tiene un <strong>modo restaurante</strong>
                 que ya usan restaurantes —mapa de mesas, pantalla de cocina y precuenta— y, desde octubre de
                 2026, <strong>Samit Tienda</strong>: una tienda web por empresa donde el comprador pide sin
                 usuario ni clave y el pedido entra al ERP, a través de un portero en <strong>ASP.NET Core
-                .NET 10</strong> que valida precios, domicilio por zonas, cupo y cartera en el servidor.
+                .NET 10</strong> que valida precios, domicilio por zonas, cupo y cartera en el servidor. Y un
+                <strong>servidor POS de tienda</strong> que deja a las cajas facturar sin internet, más un
+                <strong>conector MCP</strong> para que el asistente del cliente consulte su ERP en solo lectura.
               </p>
               <div class="tags">
-                <span>.NET MAUI</span><span>C# / VB.NET</span><span>ASP.NET</span><span>ASP.NET Core .NET 10</span>
-                <span>SQL Server</span><span>LiteDB</span><span>Offline-first</span><span>PWA</span>
+                <span>.NET MAUI</span><span>C# / VB.NET</span><span>ASP.NET</span><span>ASP.NET Core .NET 8 / 10</span>
+                <span>SQL Server</span><span>SQLite</span><span>LiteDB</span><span>Offline-first</span><span>PWA</span><span>MCP · OAuth 2.1</span>
               </div>
               <div class="links">
                 <a class="btn btn-ink" href="samit/" data-en="View case study →">Ver el caso →</a>
@@ -859,6 +864,34 @@
               </div>
               <div class="links">
                 <a class="btn btn-ink" href="finanzas/" data-en="About the project →">Conocer el proyecto →</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- MISTERIO EN LA HACIENDA -->
+          <article class="proj reveal">
+            <div class="num">09</div>
+            <div>
+              <div class="phead">
+                <div class="pico" aria-hidden="true">🔍</div>
+                <h3>Misterio en la Hacienda</h3>
+                <span class="badge work" data-en="Personal project">Proyecto personal</span>
+              </div>
+              <div class="kind" data-en="Online multiplayer deduction game · Node.js">Juego de deducción multijugador en línea · Node.js</div>
+              <p data-en="A turn-based deduction game to play online with friends from a phone or a computer: a secret envelope, suggestions played out as a <strong>live scene</strong> (each player checks their cards and one travels face down), a notebook and an optional <strong>Jarvis mode</strong> where the house's system glitches and drops true hints. <strong>Node.js + Socket.io</strong>, rules enforced on the server, reconnection and tests that play full games with bots.">
+                Juego de deducción por turnos para jugar en línea con amigos desde el celular o el computador:
+                un sobre secreto, sugerencias que se juegan como una <strong>escena en vivo</strong> (cada
+                jugador revisa sus cartas y una viaja boca abajo), libreta y un <strong>modo Jarvis</strong>
+                opcional en el que el sistema de la casa falla y suelta pistas verdaderas. <strong>Node.js +
+                Socket.io</strong>, reglas validadas en el servidor, reconexión y pruebas que juegan partidas
+                completas con bots.
+              </p>
+              <div class="tags">
+                <span>Node.js</span><span>Socket.io</span><span>JavaScript</span><span>WebSockets</span>
+                <span data-en="Real time">Tiempo real</span><span>Docker</span>
+              </div>
+              <div class="links">
+                <a class="btn btn-ink" href="misterio/" data-en="About the project →">Conocer el proyecto →</a>
               </div>
             </div>
           </article>
